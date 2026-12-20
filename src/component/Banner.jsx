@@ -1,92 +1,112 @@
-import React, { useEffect, useState } from "react";
-import { GrNext, GrPrevious } from "react-icons/gr";
+import React, { useCallback, useEffect, useState } from "react";
+import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
+
+const SLIDES = [
+  { src: "/images/img1.jpg", alt: "Trendy fashion — up to 50% off" },
+  { src: "/images/img2.jpg", alt: "Online shopping — special offers" },
+  { src: "/images/img3.jpg", alt: "New arrival gaming chair" },
+];
+
+const AUTO_PLAY_MS = 4500;
 
 const Banner = () => {
   const [index, setIndex] = useState(0);
-  const imgArr = ["/images/img1.jpg", "/images/img2.jpg", "/images/img3.jpg"];
+  const slideCount = SLIDES.length;
 
-  const nextSlide = () => {
-    setIndex((preValue) => (preValue + 1) % imgArr.length);
-  };
-  const preSlide = () => {
-    setIndex((preValue) => (preValue - 1 + imgArr.length) % imgArr.length);
-  };
-  const goToSlide = (ind) => {
-    setIndex(ind);
-  };
+  const goToSlide = useCallback(
+    (ind) => {
+      setIndex(((ind % slideCount) + slideCount) % slideCount);
+    },
+    [slideCount],
+  );
+
+  const nextSlide = useCallback(() => {
+    setIndex((prev) => (prev + 1) % slideCount);
+  }, [slideCount]);
+
+  const prevSlide = useCallback(() => {
+    setIndex((prev) => (prev - 1 + slideCount) % slideCount);
+  }, [slideCount]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      nextSlide();
-    }, 3000);
-
+    const interval = setInterval(nextSlide, AUTO_PLAY_MS);
     return () => clearInterval(interval);
-  }, []);
+  }, [nextSlide]);
+
+  const navBtnClass =
+    "absolute top-1/2 z-10 flex -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-white/15 p-2.5 text-white shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-110 hover:border-white/50 hover:bg-primary-600/80 sm:p-3";
 
   return (
-    <div className="relative w-full overflow-hidden bg-slate-950">
-      {/* Slide track */}
-      <div className="relative h-[clamp(18rem,55vh,42rem)] w-full">
-        <div
-          className="flex h-full w-full transition-transform duration-700 ease-in-out"
-          style={{ transform: `translateX(-${index * 100}%)` }}
-        >
-          {imgArr.map((src, ind) => (
+    <section
+      className="home-banner w-full bg-gradient-to-b from-primary-50 via-slate-50 to-white px-3 pb-4 pt-3 sm:px-4 sm:pb-6 sm:pt-4 lg:px-6"
+      dir="ltr"
+      aria-label="Promotional banner"
+    >
+      <div className="page-container !px-0 sm:!px-4 lg:!px-6">
+        <div className="home-banner__frame relative overflow-hidden rounded-2xl shadow-xl shadow-primary-900/10 ring-1 ring-primary-200/70 sm:rounded-3xl">
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-tr from-primary-600/10 via-transparent to-teal-500/10" />
+
+          <div className="relative h-[clamp(14rem,48vw,42rem)] w-full sm:h-[clamp(18rem,55vh,42rem)]">
             <div
-              className="relative h-full w-full flex-[0_0_100%]"
-              key={ind + 1}
+              className="flex h-full w-full transition-transform duration-700 ease-in-out will-change-transform"
+              style={{ transform: `translate3d(-${index * 100}%, 0, 0)` }}
             >
-              <img
-                src={src}
-                alt={`Slide ${ind + 1}`}
-                className="block h-full w-full object-cover object-center"
-              />
-              {/* Bottom gradient for indicator readability */}
-              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 to-transparent" />
-              {/* Top gradient for nav-bar blending */}
-              <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/30 to-transparent" />
+              {SLIDES.map((slide, ind) => (
+                <div
+                  className="relative h-full w-full shrink-0 grow-0 basis-full"
+                  key={slide.src}
+                  aria-hidden={ind !== index}
+                >
+                  <img
+                    src={slide.src}
+                    alt={slide.alt}
+                    className="block h-full w-full object-cover object-center"
+                    draggable={false}
+                  />
+                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-900/55 to-transparent sm:h-28" />
+                  <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-slate-900/25 to-transparent sm:h-16" />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        {/* ── Prev button ── */}
-        <button
-          type="button"
-          className="absolute left-4 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/35 p-3 text-white shadow-lg backdrop-blur-sm transition-all duration-200 hover:border-white/40 hover:bg-black/55 hover:scale-105 focus:outline-none sm:flex"
-          onClick={preSlide}
-          aria-label="Previous slide"
-        >
-          <GrPrevious className="text-base" />
-        </button>
-
-        {/* ── Next button ── */}
-        <button
-          type="button"
-          className="absolute right-4 top-1/2 hidden -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/35 p-3 text-white shadow-lg backdrop-blur-sm transition-all duration-200 hover:border-white/40 hover:bg-black/55 hover:scale-105 focus:outline-none sm:flex"
-          onClick={nextSlide}
-          aria-label="Next slide"
-        >
-          <GrNext className="text-base" />
-        </button>
-
-        {/* ── Slide indicators ── */}
-        <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-2">
-          {imgArr.map((_, ind) => (
             <button
-              key={ind}
               type="button"
-              aria-label={`Go to slide ${ind + 1}`}
-              onClick={() => goToSlide(ind)}
-              className={`rounded-full transition-all duration-300 ${
-                ind === index
-                  ? "h-2.5 w-7 bg-white shadow-sm"
-                  : "h-2.5 w-2.5 bg-white/45 hover:bg-white/70"
-              }`}
-            />
-          ))}
+              className={`left-2 sm:left-4 ${navBtnClass}`}
+              onClick={prevSlide}
+              aria-label="Previous slide"
+            >
+              <HiChevronLeft className="text-lg sm:text-xl" />
+            </button>
+
+            <button
+              type="button"
+              className={`right-2 sm:right-4 ${navBtnClass}`}
+              onClick={nextSlide}
+              aria-label="Next slide"
+            >
+              <HiChevronRight className="text-lg sm:text-xl" />
+            </button>
+
+            <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 sm:bottom-5">
+              {SLIDES.map((slide, ind) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  aria-label={`Go to slide ${ind + 1}`}
+                  aria-current={ind === index ? "true" : undefined}
+                  onClick={() => goToSlide(ind)}
+                  className={`rounded-full transition-all duration-300 ${
+                    ind === index
+                      ? "h-2 w-6 bg-gradient-to-r from-primary-400 to-teal-400 shadow-sm sm:h-2.5 sm:w-7"
+                      : "h-2 w-2 bg-white/50 hover:bg-white/80 sm:h-2.5 sm:w-2.5"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

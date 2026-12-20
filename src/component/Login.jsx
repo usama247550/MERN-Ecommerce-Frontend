@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -9,7 +7,7 @@ import {
   removeSuccess,
 } from "../features/user/userSlice.js";
 import { toast } from "react-toastify";
-import PageTitle from "./PageTitle.jsx";
+import AuthLayout from "./auth/AuthLayout";
 import { Button, FormGroup, Input, Label } from "../ui";
 
 const Login = () => {
@@ -52,61 +50,62 @@ const Login = () => {
   const { email, password } = userInfo;
 
   return (
-    <>
-      <Navbar />
-      <PageTitle title="Login" />
-      <div className="auth-page">
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <h2 className="form-title text-center text-2xl font-semibold text-text-primary">
-            Login
-          </h2>
-
-          <FormGroup>
-            <Label htmlFor="email">Email Address</Label>
-            <Input
-              type="email"
-              id="email"
-              placeholder="xyz@gmail.com"
-              required
-              name="email"
-              value={email}
-              onChange={handleChange}
-            />
-          </FormGroup>
-
-          <FormGroup>
-            <Label htmlFor="password">Password</Label>
-            <Input
-              type="password"
-              id="password"
-              placeholder="Min 6 characters"
-              required
-              name="password"
-              value={password}
-              onChange={handleChange}
-            />
-          </FormGroup>
-
-          <Button type="submit" loading={loading} disabled={loading} className="w-full">
-            {loading ? "Sign In.." : "Sign In"}
-          </Button>
-
-          <p className="small-text text-center">
-            Don't have an account?{" "}
-            <Link className="link-accent" to="/register">
-              Sign up here
-            </Link>
+    <AuthLayout
+      title="Sign In | ShopEasy"
+      eyebrow="Welcome back"
+      heading="Sign in"
+      subtitle="Enter your email and password to access your account."
+      footer={
+        <>
+          <p>
+            Don&apos;t have an account?{" "}
+            <Link to="/register">Create one here</Link>
           </p>
-          <p className="small-text text-center">
-            Forgot your password?{" "}
-            <Link className="link-accent" to="/password/forgot">
-              Reset here
-            </Link>
+          <p>
+            <Link to="/password/forgot">Forgot your password?</Link>
           </p>
-        </form>
-      </div>
-      <Footer />
-    </>
+        </>
+      }
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <FormGroup>
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            type="email"
+            id="email"
+            placeholder="you@example.com"
+            required
+            name="email"
+            value={email}
+            onChange={handleChange}
+            autoComplete="email"
+          />
+        </FormGroup>
+
+        <FormGroup>
+          <Label htmlFor="password">Password</Label>
+          <Input
+            type="password"
+            id="password"
+            placeholder="Your password"
+            required
+            name="password"
+            value={password}
+            onChange={handleChange}
+            autoComplete="current-password"
+          />
+        </FormGroup>
+
+        <Button
+          type="submit"
+          loading={loading}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? "Signing in…" : "Sign in"}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 };
 

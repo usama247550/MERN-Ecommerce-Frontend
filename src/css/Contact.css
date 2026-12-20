@@ -1,23 +1,8 @@
 .contact-page {
   min-height: 65vh;
   overflow: hidden;
-  background: #f7f9fc;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   color: #101a30;
-}
-
-.contact-hero {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(3.5rem, 8vw, 6rem) 0;
-  background:
-    radial-gradient(ellipse at 82% 28%, rgb(52 117 245 / 0.22), transparent 34%),
-    linear-gradient(120deg, #101a30 0%, #142849 60%, #1b3767 100%);
-  color: #fff;
-}
-
-.contact-hero__inner {
-  position: relative;
-  z-index: 1;
 }
 
 .contact-eyebrow {
@@ -25,7 +10,7 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.8rem;
-  color: #3475f5;
+  color: #2563eb;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -37,52 +22,12 @@
   width: 1.125rem;
   height: 2px;
   border-radius: 999px;
-  background: currentColor;
+  background: linear-gradient(90deg, #2563eb, #14b8a6);
   content: "";
 }
 
-.contact-hero .contact-eyebrow {
-  color: #8db2ff;
-}
-
-.contact-hero h1 {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  font-weight: 750;
-  letter-spacing: -0.05em;
-  line-height: 1.08;
-}
-
-.contact-hero p {
-  max-width: 39rem;
-  margin: 1rem 0 0;
-  color: #d3dced;
-  font-size: clamp(1rem, 2vw, 1.125rem);
-  line-height: 1.75;
-}
-
-.contact-hero__decoration {
-  position: absolute;
-  top: 50%;
-  right: clamp(1.5rem, 10vw, 8rem);
-  display: grid;
-  width: clamp(5rem, 12vw, 8rem);
-  height: clamp(5rem, 12vw, 8rem);
-  transform: translateY(-50%) rotate(-8deg);
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: 2rem;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.16);
-  color: #9dbdff;
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
-}
-
 .contact-content {
-  position: relative;
-  z-index: 2;
-  padding-top: clamp(1.75rem, 4vw, 3rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
   padding-bottom: clamp(3rem, 6vw, 5rem);
 }
 
@@ -272,21 +217,35 @@
   justify-content: center;
   gap: 0.75rem;
   justify-self: start;
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem 1.5rem;
   border: 0;
-  border-radius: 0.7rem;
-  background: #3475f5;
-  box-shadow: 0 7px 16px rgb(52 117 245 / 0.18);
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 8px 20px rgb(37 99 235 / 0.28);
   color: #fff;
   font: inherit;
   font-size: 0.875rem;
   font-weight: 650;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.contact-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgb(37 99 235 / 0.35);
+}
+
+.contact-submit:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .contact-submit:disabled {
   cursor: not-allowed;
-  opacity: 0.72;
+  opacity: 0.65;
 }
 
 .contact-form__note {
@@ -435,18 +394,6 @@
   }
 }
 
-@media (max-width: 639px) {
-  .contact-hero__decoration {
-    top: auto;
-    right: 1.5rem;
-    bottom: 1.25rem;
-    width: 3.5rem;
-    height: 3.5rem;
-    transform: rotate(-8deg);
-    border-radius: 1rem;
-    font-size: 1.5rem;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .contact-enter {

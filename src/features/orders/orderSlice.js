@@ -71,7 +71,12 @@ const orderSlice = createSlice({
       })
       .addCase(createOrder.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message || "Order creating failed ";
+        const payload = action.payload;
+        state.error =
+          payload?.message ||
+          payload?.Message ||
+          (typeof payload === "string" ? payload : null) ||
+          "Order could not be created";
       });
 
     builder

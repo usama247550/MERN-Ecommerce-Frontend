@@ -1,26 +1,27 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
+import PageHero from "../component/PageHero";
 import Rating from "../component/Rating";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
   createReview,
   fetchSingleProduct,
+  removeErrors,
+  removeSuccess,
 } from "../features/products/productSlice";
 import { toast } from "react-toastify";
 import Loader from "../component/Loader.jsx";
-import {
-  removeErrors,
-  removeSuccess,
-} from "../features/products/productSlice.js";
 import {
   removeMessage,
   removeError,
   addItemToCart,
 } from "../features/cart/cartSlice.js";
 import PageTitle from "../component/PageTitle.jsx";
-import { Button, Textarea } from "../ui";
+import { Textarea } from "../ui";
+import { formatProductName } from "../utils/formatProductName";
+import "../css/ProductDetail.css";
 
 const ProductDetails = () => {
   const [userRating, setUserRating] = useState(0);
@@ -29,9 +30,6 @@ const ProductDetails = () => {
   const [productImage, setProductImage] = useState("");
   const dispatch = useDispatch();
   const { id } = useParams();
-  const handleRatingChange = (newRating) => {
-    setUserRating(newRating);
-  };
 
   const { loading, singleProduct, error, reviewLoading, reviewSuccess } =
     useSelector((state) => state.Products);
@@ -41,11 +39,22 @@ const ProductDetails = () => {
     error: cartError,
     success,
     message,
-    cartItems,
   } = useSelector((state) => state.cart);
 
-  const { name, price, description, numOfReviews, stock, rating, reviews } =
-    singleProduct?.product || {};
+  const product = singleProduct?.product;
+  const {
+    name,
+    price,
+    description,
+    numOfReviews,
+    stock,
+    rating,
+    reviews,
+    image,
+  } = product || {};
+
+  const displayName = formatProductName(name);
+  const images = image || [];
 
   useEffect(() => {
     if (id) {
@@ -60,11 +69,10 @@ const ProductDetails = () => {
     if (error) {
       toast.error(error, { autoClose: 3000 });
       dispatch(removeErrors());
-
-      if (cartError) {
-        toast.error(cartError, { autoClose: 3000 });
-        dispatch(removeError());
-      }
+    }
+    if (cartError) {
+      toast.error(cartError, { autoClose: 3000 });
+      dispatch(removeError());
     }
   }, [dispatch, error, cartError]);
 
@@ -75,22 +83,27 @@ const ProductDetails = () => {
     }
   }, [dispatch, success, message]);
 
+  useEffect(() => {
+    const first = singleProduct?.product?.image?.[0]?.url;
+    if (first) {
+      setProductImage(first);
+    }
+  }, [singleProduct]);
+
   const increaseQuentity = () => {
     if (quantity >= stock) {
-      toast.error("cannot exceed available quantity ");
-      dispatch(removeErrors());
+      toast.error("Cannot exceed available stock");
       return;
     }
-    setQuantity((preQuantity) => preQuantity + 1);
+    setQuantity((prev) => prev + 1);
   };
 
   const decreaseQuentity = () => {
     if (quantity <= 1) {
-      toast.error("Quantity cannot be less then 1 ");
-      dispatch(removeErrors());
+      toast.error("Quantity cannot be less than 1");
       return;
     }
-    setQuantity((preQuantity) => preQuantity - 1);
+    setQuantity((prev) => prev - 1);
   };
 
   const addItem = () => {
@@ -98,26 +111,28 @@ const ProductDetails = () => {
     setQuantity(1);
   };
 
-  useEffect(() => {
-    if (singleProduct?.product?.image?.length > 0) {
-      setProductImage(singleProduct?.product?.image[0].url);
-    }
-  }, [singleProduct]);
+  const handleRatingChange = (newRating) => {
+    setUserRating(newRating);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!userRating) {
-      toast.error("Please select rating");
+      toast.error("Please select a rating");
+      return;
+    }
+    if (!userComment.trim()) {
+      toast.error("Please write your review");
       return;
     }
     dispatch(
-      createReview({ rating: userRating, comment: userComment, productId: id })
+      createReview({ rating: userRating, comment: userComment, productId: id }),
     );
   };
 
   useEffect(() => {
     if (reviewSuccess) {
-      toast.success("Review Submitted Successfully");
+      toast.success("Review submitted successfully");
       dispatch(removeSuccess());
       setUserRating(0);
       setUserComment("");
@@ -125,157 +140,184 @@ const ProductDetails = () => {
     }
   }, [dispatch, reviewSuccess, id]);
 
+  const reviewCount = numOfReviews ?? 0;
+  const heroSubtitle =
+    rating != null
+      ? `${Number(rating).toFixed(1)} average · ${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}`
+      : "Product details and reviews";
+
   return (
     <>
-      <PageTitle title={"Product Details"} />
+      <PageTitle
+        title={
+          displayName ? `${displayName} | ShopEasy` : "Product | ShopEasy"
+        }
+      />
       <Navbar />
       {loading ? (
         <Loader />
       ) : (
-        <>
-          <div className="page-container flex flex-col gap-8 py-6 sm:py-8 lg:flex-row lg:gap-10">
-            <div className="w-full lg:w-1/2">
-              <div className="ui-card overflow-hidden p-0">
-                <img
-                  src={productImage}
-                  alt={name}
-                  className="mx-auto max-h-[50vh] w-full object-contain p-4 lg:max-h-[70vh]"
-                />
-              </div>
-              <div className="mt-4 flex flex-wrap gap-3">
-                {singleProduct.product?.image.map((img, ind) => (
-                  <button
-                    type="button"
-                    key={ind}
-                    onClick={() => setProductImage(img?.url)}
-                    className={`h-16 w-16 overflow-hidden rounded-lg border-2 transition-colors sm:h-20 sm:w-20 ${
-                      productImage === img?.url
-                        ? "border-primary-600"
-                        : "border-border hover:border-primary-500"
-                    }`}
-                  >
-                    <img
-                      src={img?.url}
-                      alt={`Thumbnail ${ind + 1}`}
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
+        <main className="pdp-page">
+          <PageHero
+            trail={[{ to: "/products", label: "Products" }]}
+            current={displayName || "Product"}
+            title={displayName || "Product"}
+            subtitle={heroSubtitle}
+          />
 
-            <div className="w-full lg:w-1/2">
-              <h2 className="page-heading mb-3">{name}</h2>
-              <p className="body-text mb-4">{description}</p>
-              <h4 className="mb-3 text-xl font-semibold text-primary-600">
-                Price: {price}/-
-              </h4>
-              <Rating
-                value={rating}
-                onRatingChange={handleRatingChange}
-                disable={true}
-              />
-              <p className="small-text mb-3">({`${numOfReviews} Reviews`})</p>
-              <h4
-                className={`mb-4 text-base font-semibold ${
-                  stock > 0 ? "text-success-700" : "text-danger-600"
+          <div className="page-container pdp-layout">
+            <section className="pdp-gallery" aria-label="Product images">
+              <div className="pdp-gallery__main">
+                <img src={productImage} alt={displayName} />
+              </div>
+              {images.length > 1 && (
+                <div className="pdp-gallery__thumbs">
+                  {images.map((img, index) => (
+                    <button
+                      type="button"
+                      key={img._id || index}
+                      onClick={() => setProductImage(img.url)}
+                      className={`pdp-gallery__thumb ${
+                        productImage === img.url ? "is-active" : ""
+                      }`}
+                      aria-label={`View image ${index + 1}`}
+                    >
+                      <img src={img.url} alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="pdp-info" aria-labelledby="pdp-title">
+              <h2 id="pdp-title" className="pdp-info__title">
+                {displayName}
+              </h2>
+
+              <div className="pdp-info__rating-row">
+                <Rating
+                  value={rating}
+                  onRatingChange={handleRatingChange}
+                  disable
+                />
+                <p className="pdp-info__review-count">
+                  ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+                </p>
+              </div>
+
+              {description ? (
+                <p className="pdp-info__desc">{description}</p>
+              ) : null}
+
+              <div className="pdp-price-card">
+                <span className="pdp-price-card__label">Price</span>
+                <p className="pdp-price-card__value">
+                  PKR {Number(price || 0).toLocaleString()}
+                </p>
+              </div>
+
+              <span
+                className={`pdp-stock ${
+                  stock > 0 ? "pdp-stock--in" : "pdp-stock--out"
                 }`}
               >
                 {stock > 0
-                  ? ` In Stock: (${stock} available)`
-                  : `Out of Stock`}
-              </h4>
+                  ? `In stock · ${stock} available`
+                  : "Out of stock"}
+              </span>
+
               {stock > 0 && (
-                <div className="mb-6 flex flex-wrap items-center gap-3">
-                  <label htmlFor="quantity" className="form-label mb-0">
-                    Quantity:
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <Button
+                <div className="pdp-purchase">
+                  <span className="pdp-purchase__label">Quantity</span>
+                  <div className="pdp-qty">
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
+                      className="pdp-qty__btn"
                       onClick={decreaseQuentity}
+                      aria-label="Decrease quantity"
                     >
-                      -
-                    </Button>
-                    <input
-                      type="text"
-                      id="quantity"
-                      value={quantity}
-                      readOnly
-                      className="form-input w-16 text-center"
-                    />
-                    <Button
+                      −
+                    </button>
+                    <span className="pdp-qty__value">{quantity}</span>
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
+                      className="pdp-qty__btn"
                       onClick={increaseQuentity}
+                      aria-label="Increase quantity"
                     >
                       +
-                    </Button>
+                    </button>
                   </div>
-                  <Button
+                  <button
+                    type="button"
+                    className="pdp-add-cart"
                     onClick={addItem}
                     disabled={cartLoading}
-                    loading={cartLoading}
-                    className="w-full sm:w-auto"
                   >
-                    {cartLoading ? "Adding" : "Add to Cart"}
-                  </Button>
+                    {cartLoading ? "Adding to cart…" : "Add to cart"}
+                  </button>
                 </div>
               )}
+            </section>
+          </div>
 
-              <h2 className="section-heading mb-3">Write a Review</h2>
-              <Rating
-                value={userRating}
-                onRatingChange={handleRatingChange}
-                disable={false}
-              />
-              <Textarea
-                name="review"
-                placeholder="Write your review here"
-                value={userComment}
-                onChange={(e) => setUserComment(e.target.value)}
-                className="mt-3"
-              />
-              <Button
-                type="button"
-                className="mt-3"
-                onClick={handleSubmit}
-                loading={reviewLoading}
-                disabled={reviewLoading}
-              >
-                Submit Review
-              </Button>
+          <div className="page-container pdp-reviews">
+            <h3 className="pdp-reviews__heading">Reviews &amp; ratings</h3>
+            <div className="pdp-reviews__grid">
+              <form className="pdp-review-form" onSubmit={handleSubmit}>
+                <h4 className="pdp-review-form__title">Write a review</h4>
+                <p className="pdp-review-form__hint">
+                  Share your experience with this product.
+                </p>
+                <Rating
+                  value={userRating}
+                  onRatingChange={handleRatingChange}
+                  disable={false}
+                />
+                <Textarea
+                  name="review"
+                  placeholder="What did you like? How was the quality?"
+                  value={userComment}
+                  onChange={(e) => setUserComment(e.target.value)}
+                  className="mt-3"
+                />
+                <button
+                  type="submit"
+                  className="pdp-review-form__submit"
+                  disabled={reviewLoading}
+                >
+                  {reviewLoading ? "Submitting…" : "Submit review"}
+                </button>
+              </form>
+
+              <div>
+                <h4 className="pdp-review-form__title">Customer reviews</h4>
+                {!reviews?.length ? (
+                  <p className="pdp-review-empty">
+                    No reviews yet. Be the first to share your thoughts.
+                  </p>
+                ) : (
+                  <ul className="pdp-review-list">
+                    {reviews.map((review) => (
+                      <li className="pdp-review-card" key={review._id}>
+                        <p className="pdp-review-card__name">{review.name}</p>
+                        <Rating
+                          value={review.rating}
+                          onRatingChange={handleRatingChange}
+                          disable
+                        />
+                        <p className="pdp-review-card__comment">
+                          {review.comment}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
           </div>
-
-          <div className="page-container pb-10">
-            <h3 className="section-heading mb-6">Customer Reviews</h3>
-            {reviews?.length < 1 ? (
-              <p className="body-text">Not review yet</p>
-            ) : (
-              <div className="space-y-4">
-                {reviews?.map((review) => (
-                  <div className="ui-card" key={review._id}>
-                    <h5 className="mb-1 font-semibold text-text-primary">
-                      {review.name}
-                    </h5>
-                    <Rating
-                      value={review.rating}
-                      onRatingChange={handleRatingChange}
-                      disable={true}
-                    />
-                    <p className="body-text mt-2">{review.comment}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </>
+        </main>
       )}
-
       <Footer />
     </>
   );

@@ -1,21 +1,26 @@
 import React from "react";
 import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
+import PageHero from "../component/PageHero";
 import CartItems from "./CartItems";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { FaShoppingBag } from "react-icons/fa";
 import Loader from "../component/Loader";
 import PageTitle from "../component/PageTitle";
-import { Button } from "../ui";
+import "../css/Cart.css";
 
 const Cart = () => {
   const { cartItems, loading } = useSelector((state) => state.cart);
   const { isAuthenticated } = useSelector((state) => state.user);
   const navigate = useNavigate();
 
-  const subtotal = cartItems.reduce((acc, items) => {
-    return acc + items.price * items.quantity;
-  }, 0);
+  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const subtotal = cartItems.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0,
+  );
   const tax = subtotal * 0.05;
   const shipping = subtotal < 1000 ? 0 : 500;
   const total = subtotal + tax + shipping;
@@ -30,101 +35,103 @@ const Cart = () => {
 
   return (
     <>
-      <PageTitle title="Cart" />
+      <PageTitle title="Shopping Cart | ShopEasy" />
       <Navbar />
       {loading ? (
         <Loader />
       ) : (
-        <>
+        <main className="cart-page">
+          <PageHero
+            current="Cart"
+            title="Shopping cart"
+            subtitle={
+              cartItems.length > 0
+                ? `Review your items before checkout — ${itemCount} ${itemCount === 1 ? "item" : "items"} in your bag.`
+                : "Your bag is empty — discover something you’ll love."
+            }
+          />
           {cartItems.length === 0 ? (
-            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 py-16 text-center">
-              <h2 className="section-heading">Your cart is empty</h2>
-              <Link to="/products">
-                <Button>View products</Button>
+            <div className="cart-empty">
+              <span className="cart-empty__icon" aria-hidden="true">
+                <FaShoppingBag />
+              </span>
+              <h2 className="cart-empty__title">Your cart is empty</h2>
+              <p className="cart-empty__text">
+                Browse our collection and add products to see them here.
+              </p>
+              <Link to="/products" className="cart-empty__cta">
+                Continue shopping
               </Link>
             </div>
           ) : (
-            <div className="page-container py-6 sm:py-8">
-              <h1 className="page-heading mb-8">Shopping Cart</h1>
+            <div className="page-container cart-page__inner">
+              <div className="cart-layout">
+                <section aria-labelledby="cart-items-heading">
+                  <h2 id="cart-items-heading" className="sr-only">
+                    Cart items
+                  </h2>
+                  <ul className="cart-lines">
+                    {cartItems.map((item) => (
+                      <CartItems item={item} key={item.productId} />
+                    ))}
+                  </ul>
+                </section>
 
-              <div className="flex flex-col gap-6 lg:gap-8 lg:flex-row">
-                <div className="min-w-0 flex-1">
-                  <div className="bg-white rounded-xl border border-border shadow-sm overflow-x-auto">
-                    <table className="w-full min-w-[600px] text-sm sm:text-base">
-                      <thead className="bg-surface border-b border-border">
-                        <tr>
-                          <th className="px-4 py-4 text-left font-semibold text-text-primary">
-                            Product
-                          </th>
-                          <th className="px-4 py-4 text-left font-semibold text-text-primary">
-                            Quantity
-                          </th>
-                          <th className="px-4 py-4 text-left font-semibold text-text-primary">
-                            Price
-                          </th>
-                          <th className="px-4 py-4 text-left font-semibold text-text-primary">
-                            Action
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {cartItems &&
-                          cartItems.map((item) => (
-                            <CartItems item={item} key={item.name} />
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div className="lg:w-80 lg:shrink-0">
-                  <div className="ui-card sticky top-24 bg-white border border-border rounded-xl">
-                    <h2 className="card-heading mb-4 text-lg font-semibold text-text-primary">
-                      Order Summary
+                <aside className="cart-summary" aria-labelledby="cart-summary-title">
+                  <div className="cart-summary__head">
+                    <h2 id="cart-summary-title" className="cart-summary__title">
+                      Order summary
                     </h2>
-                    <div className="space-y-3 text-sm mb-4">
-                      <div className="flex justify-between">
-                        <span className="text-text-muted">Subtotal</span>
-                        <span className="font-medium text-text-primary">
-                          PKR {subtotal.toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-text-muted">Tax (5%)</span>
-                        <span className="font-medium text-text-primary">
-                          PKR {tax.toLocaleString()}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-text-muted">Shipping</span>
-                        <span className="font-medium text-text-primary">
-                          {shipping === 0 ? (
-                            <span className="text-success-600">Free</span>
-                          ) : (
-                            `PKR ${shipping.toLocaleString()}`
-                          )}
-                        </span>
-                      </div>
-                      <div className="border-t border-border pt-3 flex justify-between">
-                        <span className="font-semibold text-text-primary">
-                          Total
-                        </span>
-                        <span className="text-lg font-bold text-primary-600">
-                          PKR {total.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                    <Button className="w-full" onClick={goToCheckout}>
-                      Proceed to Checkout
-                    </Button>
+                    <span className="cart-summary__count">
+                      {itemCount} {itemCount === 1 ? "item" : "items"}
+                    </span>
                   </div>
-                </div>
+                  <div className="cart-summary__rows">
+                    <div className="cart-summary__row">
+                      <span>Subtotal</span>
+                      <span>PKR {subtotal.toLocaleString()}</span>
+                    </div>
+                    <div className="cart-summary__row">
+                      <span>Tax (5%)</span>
+                      <span>PKR {Math.round(tax).toLocaleString()}</span>
+                    </div>
+                    <div className="cart-summary__row">
+                      <span>Shipping</span>
+                      <span>
+                        {shipping === 0 ? (
+                          <span className="cart-summary__free">Free</span>
+                        ) : (
+                          `PKR ${shipping.toLocaleString()}`
+                        )}
+                      </span>
+                    </div>
+                    <div className="cart-summary__row cart-summary__row--total">
+                      <span>Total</span>
+                      <span className="cart-summary__total">
+                        PKR {total.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="cart-summary__checkout"
+                    onClick={goToCheckout}
+                  >
+                    Proceed to checkout
+                  </button>
+                  <p className="cart-summary__note">
+                    Taxes and shipping calculated at summary. Sign in required
+                    for checkout.
+                  </p>
+                  <Link to="/products" className="cart-summary__continue">
+                    Continue shopping
+                  </Link>
+                </aside>
               </div>
             </div>
           )}
-        </>
+        </main>
       )}
-
       <Footer />
     </>
   );

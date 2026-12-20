@@ -1,63 +1,88 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
+import { HiOutlineKey, HiOutlineShoppingBag } from "react-icons/hi2";
 import { useSelector } from "react-redux";
 import Loader from "../component/Loader";
-import PageTitle from "../component/PageTitle.jsx";
-import { Button } from "../ui";
+import AccountLayout from "../component/account/AccountLayout";
+
+const formatJoined = (createdAt) => {
+  if (!createdAt) return "—";
+  try {
+    return new Date(createdAt).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return String(createdAt).substring(0, 10);
+  }
+};
 
 const UserProfile = () => {
   const { user, loading } = useSelector((state) => state.user);
 
-  return (
-    <>
-      <Navbar />
-      {loading ? (
+  if (loading && !user) {
+    return (
+      <AccountLayout
+        pageTitle="My Profile | ShopEasy"
+        title="My account"
+        subtitle=""
+        current="Profile"
+        includeAccountCrumb={false}
+      >
         <Loader />
-      ) : (
-        <>
-          <PageTitle title="My Profile" />
-          <div className="auth-page">
-            <div className="auth-form items-center text-center">
-              <img
-                src={user?.avatar?.url || "/images/avatar.jpeg"}
-                alt={user?.name}
-                className="h-[120px] w-[120px] rounded-full border-4 border-primary-100 object-cover"
-              />
-              <Link to="/profile/update">
-                <Button variant="outline" size="sm">
-                  Edit Profile
-                </Button>
-              </Link>
-              <div className="w-full space-y-1">
-                <h2 className="text-xl font-semibold text-text-primary">
-                  {user?.name}
-                </h2>
-                <p className="body-text">{user?.email}</p>
-                <span className="small-text">
-                  Joined on {String(user?.createdAt).substring(0, 10)}
-                </span>
-              </div>
-              <div className="flex w-full flex-col gap-2 sm:flex-row">
-                <Link to="/user/order" className="flex-1">
-                  <Button variant="secondary" className="w-full">
-                    My Orders
-                  </Button>
-                </Link>
-                <Link to="/password/update" className="flex-1">
-                  <Button variant="secondary" className="w-full">
-                    Change Password
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+      </AccountLayout>
+    );
+  }
 
-      <Footer />
-    </>
+  const initial = (user?.name || "U").charAt(0).toUpperCase();
+
+  return (
+    <AccountLayout
+      pageTitle="My Profile | ShopEasy"
+      title="My account"
+      subtitle="Manage your profile, orders, and security settings."
+      current="Profile"
+      includeAccountCrumb={false}
+    >
+      <div className="account-card">
+        <h2 className="sr-only">Profile</h2>
+        <div className="account-profile__avatar-wrap">
+          <img
+            src={user?.avatar?.url || "/images/avatar.jpeg"}
+            alt=""
+            className="account-profile__avatar"
+          />
+          <span className="account-profile__badge" aria-hidden="true">
+            {initial}
+          </span>
+        </div>
+        <p className="account-profile__name">{user?.name}</p>
+        <p className="account-profile__email">{user?.email}</p>
+        <span className="account-profile__meta">
+          Joined {formatJoined(user?.createdAt)}
+        </span>
+        <Link to="/profile/update" className="account-profile__edit">
+          Edit profile
+        </Link>
+
+        <div className="account-actions">
+          <Link to="/user/order" className="account-action">
+            <span className="account-action__icon">
+              <HiOutlineShoppingBag aria-hidden="true" />
+            </span>
+            My orders
+          </Link>
+          <Link to="/password/update" className="account-action">
+            <span className="account-action__icon">
+              <HiOutlineKey aria-hidden="true" />
+            </span>
+            Change password
+          </Link>
+        </div>
+      </div>
+    </AccountLayout>
   );
 };
+
 export default UserProfile;

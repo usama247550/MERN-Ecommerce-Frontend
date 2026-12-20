@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   profileUpdate,
@@ -9,8 +7,8 @@ import {
   removeSuccess,
 } from "../features/user/userSlice.js";
 import { toast } from "react-toastify";
-import PageTitle from "../component/PageTitle.jsx";
-import { Button, FormGroup, Input, Label } from "../ui";
+import AccountLayout from "../component/account/AccountLayout";
+import { FormGroup, Input, Label } from "../ui";
 
 const UpdateProfile = () => {
   const { user, loading, error, success } = useSelector((state) => state.user);
@@ -44,9 +42,10 @@ const UpdateProfile = () => {
       };
       reader.readAsDataURL(e.target.files[0]);
     } else {
-      setUserInfo({ ...userInfo, [e.target.name]: e.target.value });
+      setUserInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     }
   };
+
   const { name, email } = userInfo;
 
   const handleSubmit = (e) => {
@@ -54,7 +53,9 @@ const UpdateProfile = () => {
     const myData = new FormData();
     myData.set("name", name);
     myData.set("email", email);
-    myData.set("avatar", avatar);
+    if (avatar) {
+      myData.set("avatar", avatar);
+    }
     dispatch(profileUpdate(myData));
   };
 
@@ -67,54 +68,56 @@ const UpdateProfile = () => {
 
   useEffect(() => {
     if (success) {
-      toast.success("Profile update successfully", { autoClose: 2000 });
+      toast.success("Profile updated successfully", { autoClose: 2000 });
       dispatch(removeSuccess());
       navigate("/profile");
     }
   }, [dispatch, navigate, success]);
 
   return (
-    <>
-      <Navbar />
-      <PageTitle title="Update Profile" />
-      <div className="auth-page">
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <h2 className="form-title text-center text-2xl font-semibold text-text-primary">
-            Update Profile
-          </h2>
-
-          <img
-            src={previewAvatar}
-            alt="Profile preview"
-            className="mx-auto h-[70px] w-[70px] rounded-full object-cover"
-          />
+    <AccountLayout
+      pageTitle="Edit Profile | ShopEasy"
+      title="Edit profile"
+      subtitle="Update your name, email, or profile photo."
+      current="Edit profile"
+    >
+      <div className="account-card account-card--form">
+        <form className="account-form" onSubmit={handleSubmit}>
+          <div className="account-form__avatar">
+            <img src={previewAvatar} alt="Profile preview" />
+            <span className="account-form__hint">Profile photo</span>
+          </div>
 
           <FormGroup>
-            <Label htmlFor="name">Full Name</Label>
+            <Label htmlFor="name">Full name</Label>
             <Input
               type="text"
               id="name"
-              placeholder={user.name}
+              placeholder="Your name"
               name="name"
               value={name}
               onChange={handleChange}
+              required
+              autoComplete="name"
             />
           </FormGroup>
 
           <FormGroup>
-            <Label htmlFor="email">Email Address</Label>
+            <Label htmlFor="email">Email address</Label>
             <Input
               type="email"
               id="email"
-              placeholder={user.email}
+              placeholder="you@example.com"
               name="email"
               value={email}
               onChange={handleChange}
+              required
+              autoComplete="email"
             />
           </FormGroup>
 
           <FormGroup>
-            <Label htmlFor="avatar">Upload Image</Label>
+            <Label htmlFor="avatar">Change photo</Label>
             <Input
               type="file"
               id="avatar"
@@ -124,13 +127,19 @@ const UpdateProfile = () => {
             />
           </FormGroup>
 
-          <Button type="submit" loading={loading} disabled={loading} className="w-full">
-            {loading ? "Updating.." : "Update"}
-          </Button>
+          <button
+            type="submit"
+            className="account-form__submit"
+            disabled={loading}
+          >
+            {loading ? "Saving…" : "Save changes"}
+          </button>
         </form>
+        <Link to="/profile" className="account-back">
+          ← Back to account
+        </Link>
       </div>
-      <Footer />
-    </>
+    </AccountLayout>
   );
 };
 

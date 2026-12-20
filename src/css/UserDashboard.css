@@ -1,67 +1,173 @@
-.user-info {
+.user-menu {
   position: relative;
+}
+
+.user-menu__trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.user-img {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #0d6efd;
-  transition: transform 0.3s ease;
-}
-
-.user-img:hover {
-  transform: scale(1.05);
-}
-
-.user-name {
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: capitalize;
-}
-
-.dropdown {
-  position: fixed;
-  top: 60px;
-  right: 12px;
-  background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-  z-index: 5000;
-  min-width: 130px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: fadeIn 0.2s ease-in-out;
-}
-
-.dropdown-btn {
+  gap: 0.5rem;
+  padding: 0.25rem;
+  padding-right: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
   background: transparent;
-  color: #fff;
-  border: none;
-  text-align: left;
-  padding: 10px 15px;
-  font-size: 14px;
   cursor: pointer;
-  transition: background 0.3s ease, color 0.3s ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
-.dropdown-btn:hover {
-  background: #df9708;
-  color: #fff;
+.user-menu__trigger:hover {
+  background: #f1f5f9;
 }
 
-@keyframes fadeIn {
+.user-menu__trigger.is-open {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 0.12);
+}
+
+.user-menu__avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #e2e8f0;
+}
+
+.user-menu__name {
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #334155;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.user-menu__chevron {
+  color: #94a3b8;
+  font-size: 0.875rem;
+  transition: transform 160ms ease;
+}
+
+.user-menu__trigger.is-open .user-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.user-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 60;
+  width: min(16.5rem, calc(100vw - 2rem));
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow:
+    0 4px 6px rgb(15 23 42 / 0.04),
+    0 16px 40px rgb(15 23 42 / 0.12);
+  animation: user-menu-in 0.2s ease-out;
+}
+
+.user-menu__head {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+}
+
+.user-menu__head-name {
+  margin: 0;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.user-menu__head-email {
+  margin: 0.2rem 0 0;
+  color: #64748b;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__list {
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+}
+
+.user-menu__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.user-menu__item:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.user-menu__item-icon {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.45rem;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.user-menu__item:hover .user-menu__item-icon {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.user-menu__divider {
+  height: 1px;
+  margin: 0.25rem 0.5rem;
+  background: #f1f5f9;
+}
+
+.user-menu__item--danger {
+  color: #b91c1c;
+}
+
+.user-menu__item--danger .user-menu__item-icon {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.user-menu__item--danger:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+@keyframes user-menu-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
@@ -69,19 +175,13 @@
   }
 }
 
-@media (max-width: 768px) {
-  .user-name {
+@media (max-width: 1023px) {
+  .user-menu__name,
+  .user-menu__chevron {
     display: none;
   }
 
-  .dropdown {
-    top: 100px;
-    right: 20px;
-    min-width: 140px;
-  }
-
-  .dropdown-btn {
-    padding: 8px 12px;
-    font-size: 13px;
+  .user-menu__trigger {
+    padding: 0.15rem;
   }
 }

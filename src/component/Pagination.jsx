@@ -26,59 +26,66 @@ const Pagination = ({
     return pageNumbers;
   };
 
-  const btnBase =
-    "inline-flex min-w-[2.25rem] items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-primary-500 hover:text-primary-600 disabled:cursor-not-allowed disabled:opacity-50";
+  const page = Number(currPage) || 1;
 
   return (
-    <div className="my-8 flex flex-wrap items-center justify-center gap-2 px-4">
-      {currPage > 1 && (
+    <nav
+      className="shop-pagination my-8 flex flex-wrap items-center justify-center gap-2 px-2"
+      aria-label="Product pages"
+    >
+      {page > 1 && (
         <>
           <button
-            className={`${btnBase} bg-surface-subtle`}
+            type="button"
+            className="shop-pagination__btn shop-pagination__btn--nav"
             onClick={() => onPageChange(1)}
           >
             {firstPageText}
           </button>
           <button
-            className={`${btnBase} bg-surface-subtle`}
-            onClick={() => onPageChange(currPage - 1)}
+            type="button"
+            className="shop-pagination__btn shop-pagination__btn--nav"
+            onClick={() => onPageChange(page - 1)}
           >
             {prePageText}
           </button>
         </>
       )}
 
-      {getPageNumber().map((number) => (
-        <button
-          key={number}
-          className={`${btnBase} ${
-            currPage === number
-              ? "border-primary-600 bg-primary-600 text-white hover:border-primary-700 hover:bg-primary-700 hover:text-white"
-              : ""
-          }`}
-          onClick={() => onPageChange(number)}
-        >
-          {number}
-        </button>
-      ))}
+      {getPageNumber().map((number) => {
+        const isActive = page === number;
+        return (
+          <button
+            key={number}
+            type="button"
+            className={`shop-pagination__btn shop-pagination__page${isActive ? " is-active" : ""}`}
+            aria-current={isActive ? "page" : undefined}
+            onClick={() => onPageChange(number)}
+          >
+            {number}
+          </button>
+        );
+      })}
 
-      {currPage < totalPages && (
+      {page < totalPages && (
         <>
           <button
-            className={`${btnBase} bg-surface-subtle`}
-            onClick={() => onPageChange(currPage + 1)}
+            type="button"
+            className="shop-pagination__btn shop-pagination__btn--nav"
+            onClick={() => onPageChange(page + 1)}
           >
             {nextPageText}
           </button>
           <button
-            className={`${btnBase} bg-surface-subtle`}
+            type="button"
+            className="shop-pagination__btn shop-pagination__btn--nav"
             onClick={() => onPageChange(totalPages)}
           >
             {lastPageText}
           </button>
         </>
       )}
-    </div>
+    </nav>
   );
 };
 

@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
-import { useNavigate, useParams } from "react-router-dom";
-import Loader from "../component/Loader";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   removeError,
@@ -10,7 +7,7 @@ import {
   updatePassword,
 } from "../features/user/userSlice.js";
 import { toast } from "react-toastify";
-import PageTitle from "../component/PageTitle.jsx";
+import AuthLayout from "../component/auth/AuthLayout";
 import { Button, FormGroup, Input, Label } from "../ui";
 
 const ResetPassword = () => {
@@ -19,7 +16,7 @@ const ResetPassword = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [userInfo, setUserInfo] = useState({
-    password: "",
+    newPassword: "",
     confirmPassword: "",
   });
 
@@ -46,62 +43,58 @@ const ResetPassword = () => {
 
   useEffect(() => {
     if (success) {
-      toast.success("Password update successful", { autoClose: 3000 });
+      toast.success("Password updated successfully", { autoClose: 3000 });
       dispatch(removeSuccess());
       navigate("/login");
     }
   }, [dispatch, navigate, success]);
 
   return (
-    <>
-      <Navbar />
-      {loading ? (
-        <Loader />
-      ) : (
-        <>
-          <PageTitle title="Reset Password" />
-          <div className="auth-page">
-            <form className="auth-form" onSubmit={handleSubmit}>
-              <h2 className="form-title text-center text-2xl font-semibold text-text-primary">
-                Change Password
-              </h2>
+    <AuthLayout
+      title="Reset Password | ShopEasy"
+      eyebrow="New password"
+      heading="Set a new password"
+      subtitle="Choose a strong password you'll use to sign in."
+      footer={
+        <p>
+          <Link to="/login">Return to sign in</Link>
+        </p>
+      }
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <FormGroup>
+          <Label htmlFor="password">New password</Label>
+          <Input
+            type="password"
+            id="password"
+            placeholder="At least 6 characters"
+            required
+            name="newPassword"
+            value={newPassword}
+            onChange={handleChange}
+            autoComplete="new-password"
+          />
+        </FormGroup>
 
-              <FormGroup>
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  type="password"
-                  id="password"
-                  placeholder="min 6 characters"
-                  required
-                  name="newPassword"
-                  value={newPassword}
-                  onChange={handleChange}
-                />
-              </FormGroup>
+        <FormGroup>
+          <Label htmlFor="confirm-password">Confirm password</Label>
+          <Input
+            type="password"
+            id="confirm-password"
+            placeholder="Repeat your password"
+            required
+            name="confirmPassword"
+            value={confirmPassword}
+            onChange={handleChange}
+            autoComplete="new-password"
+          />
+        </FormGroup>
 
-              <FormGroup>
-                <Label htmlFor="confirm-password">Confirm Password</Label>
-                <Input
-                  type="password"
-                  id="confirm-password"
-                  placeholder="min 6 characters"
-                  required
-                  name="confirmPassword"
-                  value={confirmPassword}
-                  onChange={handleChange}
-                />
-              </FormGroup>
-
-              <Button type="submit" className="w-full">
-                Reset Password
-              </Button>
-            </form>
-          </div>
-        </>
-      )}
-
-      <Footer />
-    </>
+        <Button type="submit" loading={loading} disabled={loading} className="w-full">
+          Reset password
+        </Button>
+      </form>
+    </AuthLayout>
   );
 };
 

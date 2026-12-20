@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { FaMinus, FaPlus, FaTrash } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { addItemToCart, removeItem } from "../features/cart/cartSlice";
-import { removeError, removeMessage } from "../features/cart/cartSlice";
+import {
+  addItemToCart,
+  removeItem,
+  removeError,
+  removeMessage,
+} from "../features/cart/cartSlice";
+import { formatProductName } from "../utils/formatProductName";
 
 const CartItems = ({ item }) => {
   const [quantity, setQuantity] = useState(item.quantity);
@@ -12,28 +18,33 @@ const CartItems = ({ item }) => {
   );
 
   const dispatch = useDispatch();
+  const displayName = formatProductName(item.name);
+  const lineTotal = item.price * quantity;
+  const hasQuantityChange = quantity !== item.quantity;
+
+  useEffect(() => {
+    setQuantity(item.quantity);
+  }, [item.quantity]);
 
   const increaseQuentity = () => {
     if (quantity >= item.stock) {
-      toast.error("cannot exceed available quantity ");
-      dispatch(removeError());
+      toast.error("Cannot exceed available stock");
       return;
     }
-    setQuantity((preQuantity) => preQuantity + 1);
+    setQuantity((prev) => prev + 1);
   };
 
   const decreaseQuentity = () => {
     if (quantity <= 1) {
-      toast.error("Quantity cannot be less then 1 ");
-      dispatch(removeError());
+      toast.error("Quantity cannot be less than 1");
       return;
     }
-    setQuantity((preQuantity) => preQuantity - 1);
+    setQuantity((prev) => prev - 1);
   };
 
   useEffect(() => {
     if (error) {
-      toast.error(error.message);
+      toast.error(error.message || "Something went wrong");
       dispatch(removeError());
     }
   }, [dispatch, error]);
@@ -46,82 +57,85 @@ const CartItems = ({ item }) => {
   }, [dispatch, success, message]);
 
   const updateQuantity = () => {
-    if (loading) return;
-    if (item.quantity !== quantity) {
-      dispatch(addItemToCart({ id: item.productId, quantity }));
-    }
+    if (loading || !hasQuantityChange) return;
+    dispatch(addItemToCart({ id: item.productId, quantity }));
   };
 
   const removeItemFromCart = () => {
     if (loading) return;
     dispatch(removeItem({ id: item.productId }));
-    toast.success("Item remove from cart");
+    toast.success("Item removed from cart");
   };
+
   return (
-    <tr className="border-b border-border hover:bg-surface-subtle transition-colors">
-      <td className="py-4">
-        <div className="flex gap-4">
-          <img
-            src={item.image}
-            alt={item.name}
-            className="h-20 w-20 object-cover rounded-lg"
-          />
-          <div className="flex flex-col justify-center">
-            <h3 className="font-semibold text-text-primary text-sm sm:text-base">
-              {item.name}
-            </h3>
-            <p className="text-sm text-text-muted">
-              PKR {item.price.toFixed(2)}
-            </p>
+    <li className="cart-line">
+      <div className="cart-line__product">
+        <Link
+          to={`/singleProduct/${item.productId}`}
+          className="cart-line__thumb"
+        >
+          <img src={item.image} alt={displayName} loading="lazy" />
+        </Link>
+        <div className="cart-line__details">
+          <h3 className="cart-line__name">
+            <Link to={`/singleProduct/${item.productId}`}>{displayName}</Link>
+          </h3>
+          <p className="cart-line__unit">
+            PKR {item.price.toLocaleString()} each
+          </p>
+        </div>
+      </div>
+
+      <div className="cart-line__meta">
+        <div className="cart-line__row cart-line__row--qty">
+          <span className="cart-line__label">Quantity</span>
+          <div className="cart-qty" aria-label={`Quantity for ${displayName}`}>
+            <button
+              type="button"
+              className="cart-qty__btn"
+              onClick={decreaseQuentity}
+              aria-label="Decrease quantity"
+            >
+              <FaMinus size={11} />
+            </button>
+            <span className="cart-qty__value">{quantity}</span>
+            <button
+              type="button"
+              className="cart-qty__btn"
+              onClick={increaseQuentity}
+              aria-label="Increase quantity"
+            >
+              <FaPlus size={11} />
+            </button>
           </div>
         </div>
-      </td>
 
-      <td className="py-4">
-        <div className="flex items-center gap-2 bg-surface rounded-lg w-fit px-2 py-1">
-          <button
-            onClick={decreaseQuentity}
-            className="p-1 hover:bg-border rounded transition-colors"
-          >
-            <FaMinus size={12} className="text-text-muted" />
-          </button>
-          <span className="w-8 text-center font-semibold text-text-primary">
-            {quantity}
-          </span>
-          <button
-            onClick={increaseQuentity}
-            className="p-1 hover:bg-border rounded transition-colors"
-          >
-            <FaPlus size={12} className="text-text-muted" />
-          </button>
+        <div className="cart-line__row cart-line__row--total-col">
+          <span className="cart-line__label">Line total</span>
+          <p className="cart-line__total">PKR {lineTotal.toLocaleString()}</p>
         </div>
-      </td>
 
-      <td className="py-4">
-        <span className="font-semibold text-text-primary">
-          PKR {(item.price * quantity).toLocaleString()}
-        </span>
-      </td>
-
-      <td className="py-4">
-        <div className="flex gap-2">
+        <div className="cart-line__actions">
           <button
+            type="button"
             onClick={updateQuantity}
-            disabled={loading || quantity === item.quantity}
-            className="px-3 py-1 bg-text-secondary text-white rounded-lg text-sm font-medium hover:bg-text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={loading || !hasQuantityChange}
+            className="cart-btn cart-btn--update"
           >
             Update
           </button>
           <button
+            type="button"
             onClick={removeItemFromCart}
-            className="px-3 py-1 bg-danger-500 text-white rounded-lg text-sm font-medium hover:bg-danger-600 transition-colors flex items-center gap-1"
+            disabled={loading}
+            className="cart-btn cart-btn--remove"
           >
-            <FaTrash size={12} />
-            <span className="hidden sm:inline">Remove</span>
+            <FaTrash size={12} aria-hidden="true" />
+            Remove
           </button>
         </div>
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 };
 

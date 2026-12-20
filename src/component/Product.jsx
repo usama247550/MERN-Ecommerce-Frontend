@@ -5,6 +5,7 @@ import { HiOutlineHeart, HiHeart } from "react-icons/hi2";
 import { BsCartPlus } from "react-icons/bs";
 import { toast } from "react-toastify";
 import Rating from "./Rating";
+import { formatProductName } from "../utils/formatProductName";
 import {
   addItemToCart,
   removeError,
@@ -54,9 +55,11 @@ const Product = ({ product }) => {
 
   const imageUrl = product.image?.[0]?.url;
   const reviewCount = product.numOfReviews ?? 0;
+  const displayName = formatProductName(product.name);
 
   return (
-    <article className="product-card group relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:border-primary-100 hover:shadow-[0_12px_32px_rgba(0,0,0,0.1)]">
+    <article className="product-card group relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_4px_24px_rgb(15_23_42/0.06)] transition-all duration-500 hover:-translate-y-2 hover:border-primary-200/80 hover:shadow-[0_20px_48px_rgb(37_99_235/0.14)]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 scale-x-0 bg-gradient-to-r from-primary-500 via-sky-400 to-indigo-500 transition-transform duration-500 group-hover:scale-x-100" />
       <Link
         to={`/singleProduct/${product._id}`}
         className="relative block overflow-hidden bg-surface-subtle"
@@ -64,13 +67,13 @@ const Product = ({ product }) => {
         <div className="product-card__image-wrap aspect-square w-full overflow-hidden bg-[#f8f9fb]">
           <img
             src={imageUrl}
-            alt={product.name}
-            className="product-card__image h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+            alt={displayName}
+            className="product-card__image h-full w-full object-contain p-3 transition-transform duration-700 ease-out group-hover:scale-110"
           />
         </div>
 
         {product.category && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-semibold capitalize tracking-wide text-text-secondary shadow-sm backdrop-blur-sm">
+          <span className="absolute left-3 top-3 rounded-full bg-slate-900/85 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md backdrop-blur-sm">
             {product.category}
           </span>
         )}
@@ -91,8 +94,8 @@ const Product = ({ product }) => {
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <Link to={`/singleProduct/${product._id}`} className="flex-1">
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-text-primary transition-colors duration-200 group-hover:text-primary-600 sm:text-[15px]">
-            {product.name}
+          <h3 className="line-clamp-2 text-sm font-bold leading-snug text-slate-800 transition-colors duration-300 group-hover:text-primary-600 sm:text-[15px]">
+            {displayName}
           </h3>
 
           <div className="mt-2 flex items-center gap-1.5">
@@ -102,10 +105,10 @@ const Product = ({ product }) => {
             )}
           </div>
 
-          <p className="mt-2 text-lg font-bold text-text-primary sm:text-xl">
-            <span className="text-xs font-normal text-text-muted">PKR </span>
+          <p className="mt-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+            <span className="text-xs font-semibold text-primary-600">PKR </span>
             {product.price?.toLocaleString()}
-            <span className="text-sm font-normal text-text-muted">/-</span>
+            <span className="text-sm font-medium text-slate-400">/-</span>
           </p>
         </Link>
 
@@ -113,7 +116,7 @@ const Product = ({ product }) => {
           type="button"
           onClick={handleAddToCart}
           disabled={loading && addingId === product._id}
-          className="btn-primary mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold opacity-90 transition-all duration-200 group-hover:opacity-100 disabled:opacity-60"
+          className="btn-primary btn-shine mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-600 to-blue-600 py-2.5 text-sm font-bold shadow-md shadow-primary-500/25 transition-all duration-300 hover:from-primary-500 hover:to-blue-500 hover:shadow-lg hover:shadow-primary-500/35 active:scale-[0.98] disabled:opacity-60"
         >
           <BsCartPlus className="text-base" />
           {loading && addingId === product._id ? "Adding..." : "Add to Cart"}

@@ -1,21 +1,34 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import Footer from "../component/Footer";
 import Navbar from "../component/Navbar";
 import Banner from "../component/Banner";
-import Product from "../component/Product";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchProducts } from "../features/products/productSlice.js";
 import { toast } from "react-toastify";
 import { removeErrors } from "../features/products/productSlice.js";
 import Loader from "../component/Loader.jsx";
 import PageTitle from "../component/PageTitle.jsx";
+import FeatureStrip from "../component/home/FeatureStrip";
+import CategorySection from "../component/home/CategorySection";
+import ProductSection from "../component/home/ProductSection";
+import PromoBanner from "../component/home/PromoBanner";
+import PromoCards from "../component/home/PromoCards";
+import FlashSale from "../component/home/FlashSale";
+import WhyChooseUs from "../component/home/WhyChooseUs";
+import BrandStrip from "../component/home/BrandStrip";
+import Testimonials from "../component/home/Testimonials";
+import NewsletterCTA from "../component/home/NewsletterCTA";
+import {
+  getTrendingProducts,
+  getBestSellers,
+  getNewArrivals,
+  getFlashSaleProducts,
+} from "../utils/homeProductHelpers";
 
 const Home = () => {
   const dispatch = useDispatch();
 
-  const { loading, products, productsCount, error } = useSelector(
-    (state) => state.Products
-  );
+  const { loading, products, error } = useSelector((state) => state.Products);
 
   useEffect(() => {
     dispatch(fetchProducts({ keyword: "" }));
@@ -27,6 +40,12 @@ const Home = () => {
       dispatch(removeErrors());
     }
   }, [dispatch, error]);
+
+  const trending = useMemo(() => getTrendingProducts(products), [products]);
+  const bestSellers = useMemo(() => getBestSellers(products), [products]);
+  const newArrivals = useMemo(() => getNewArrivals(products), [products]);
+  const flashSale = useMemo(() => getFlashSaleProducts(products, 4), [products]);
+
   return (
     <>
       <PageTitle title={"Home"} />
@@ -36,25 +55,35 @@ const Home = () => {
         <>
           <Navbar />
           <Banner />
-          <section className="bg-gradient-to-b from-surface-subtle to-white py-12 sm:py-16 lg:py-20">
-            <div className="page-container">
-              <div className="mb-10 text-center sm:mb-12">
-                <h2 className="section-heading inline-block text-2xl font-bold uppercase tracking-widest text-text-primary sm:text-3xl">
-                  Trending Now
-                </h2>
-                <div className="mx-auto mt-3 flex items-center justify-center gap-2">
-                  <span className="h-[2px] w-8 rounded-full bg-primary-600"></span>
-                  <span className="h-[3px] w-16 rounded-full bg-primary-600"></span>
-                  <span className="h-[2px] w-8 rounded-full bg-primary-600"></span>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-7">
-                {products?.map((product, ind) => (
-                  <Product product={product} key={ind} />
-                ))}
-              </div>
-            </div>
-          </section>
+          <FeatureStrip />
+          <CategorySection products={products} />
+          <ProductSection
+            eyebrow="Popular picks"
+            title="Trending Now"
+            description="Top-rated products shoppers are loving right now."
+            products={trending}
+          />
+          <PromoCards />
+          <ProductSection
+            eyebrow="Top rated"
+            title="Best Sellers"
+            description="Most reviewed and trusted by our customers."
+            products={bestSellers}
+            variant="compact"
+          />
+          <FlashSale products={flashSale} />
+          <PromoBanner />
+          <ProductSection
+            eyebrow="Just landed"
+            title="New Arrivals"
+            description="Fresh products added to our store."
+            products={newArrivals}
+            variant="compact"
+          />
+          <WhyChooseUs />
+          <BrandStrip />
+          <Testimonials />
+          <NewsletterCTA />
           <Footer />
         </>
       )}

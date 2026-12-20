@@ -1,8 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
-import { useNavigate } from "react-router-dom";
-import Loader from "../component/Loader";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   removeError,
@@ -10,8 +7,8 @@ import {
   resetPassword,
 } from "../features/user/userSlice.js";
 import { toast } from "react-toastify";
-import PageTitle from "../component/PageTitle.jsx";
-import { Button, FormGroup, Input, Label } from "../ui";
+import AccountLayout from "../component/account/AccountLayout";
+import { FormGroup, Input, Label } from "../ui";
 
 const UpdatePassword = () => {
   const { loading, error, success } = useSelector((state) => state.user);
@@ -24,7 +21,7 @@ const UpdatePassword = () => {
   });
 
   const handleChange = (e) => {
-    setUserInfo({ ...userInfo, [e.target.name]: e.target.value });
+    setUserInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const { oldPassword, newPassword, confirmPassword } = userInfo;
@@ -47,75 +44,78 @@ const UpdatePassword = () => {
 
   useEffect(() => {
     if (success) {
-      toast.success("Password update successfully", { autoClose: 3000 });
+      toast.success("Password updated — please sign in again", {
+        autoClose: 3000,
+      });
       dispatch(removeSuccess());
       navigate("/login");
     }
   }, [dispatch, navigate, success]);
 
   return (
-    <>
-      <Navbar />
-      {loading ? (
-        <Loader />
-      ) : (
-        <>
-          <PageTitle title="Update Password" />
-          <div className="auth-page">
-            <form className="auth-form" onSubmit={handleSubmit}>
-              <h2 className="form-title text-center text-2xl font-semibold text-text-primary">
-                Change Password
-              </h2>
+    <AccountLayout
+      pageTitle="Change Password | ShopEasy"
+      title="Change password"
+      subtitle="Choose a new password to keep your account secure."
+      current="Security"
+    >
+      <div className="account-card account-card--form">
+        <form className="account-form" onSubmit={handleSubmit}>
+          <FormGroup>
+            <Label htmlFor="old-password">Current password</Label>
+            <Input
+              type="password"
+              id="old-password"
+              placeholder="Your current password"
+              required
+              name="oldPassword"
+              value={oldPassword}
+              onChange={handleChange}
+              autoComplete="current-password"
+            />
+          </FormGroup>
 
-              <FormGroup>
-                <Label htmlFor="old-password">Old Password</Label>
-                <Input
-                  type="password"
-                  id="old-password"
-                  placeholder="min 6 characters"
-                  required
-                  name="oldPassword"
-                  value={oldPassword}
-                  onChange={handleChange}
-                />
-              </FormGroup>
+          <FormGroup>
+            <Label htmlFor="new-password">New password</Label>
+            <Input
+              type="password"
+              id="new-password"
+              placeholder="At least 6 characters"
+              required
+              name="newPassword"
+              value={newPassword}
+              onChange={handleChange}
+              autoComplete="new-password"
+            />
+          </FormGroup>
 
-              <FormGroup>
-                <Label htmlFor="new-password">New Password</Label>
-                <Input
-                  type="password"
-                  id="new-password"
-                  placeholder="min 6 characters"
-                  required
-                  name="newPassword"
-                  value={newPassword}
-                  onChange={handleChange}
-                />
-              </FormGroup>
+          <FormGroup>
+            <Label htmlFor="confirm-password">Confirm new password</Label>
+            <Input
+              type="password"
+              id="confirm-password"
+              placeholder="Repeat new password"
+              required
+              name="confirmPassword"
+              value={confirmPassword}
+              onChange={handleChange}
+              autoComplete="new-password"
+            />
+          </FormGroup>
 
-              <FormGroup>
-                <Label htmlFor="confirm-password">Confirm Password</Label>
-                <Input
-                  type="password"
-                  id="confirm-password"
-                  placeholder="min 6 characters"
-                  required
-                  name="confirmPassword"
-                  value={confirmPassword}
-                  onChange={handleChange}
-                />
-              </FormGroup>
-
-              <Button type="submit" className="w-full">
-                Change Password
-              </Button>
-            </form>
-          </div>
-        </>
-      )}
-
-      <Footer />
-    </>
+          <button
+            type="submit"
+            className="account-form__submit"
+            disabled={loading}
+          >
+            {loading ? "Saving…" : "Save new password"}
+          </button>
+        </form>
+        <Link to="/profile" className="account-back">
+          ← Back to account
+        </Link>
+      </div>
+    </AccountLayout>
   );
 };
 

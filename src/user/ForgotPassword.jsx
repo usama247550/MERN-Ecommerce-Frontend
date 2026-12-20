@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   forgotPassword,
@@ -8,12 +7,12 @@ import {
   removeSuccess,
 } from "../features/user/userSlice.js";
 import { toast } from "react-toastify";
-import PageTitle from "../component/PageTitle.jsx";
+import AuthLayout from "../component/auth/AuthLayout";
 import { Button, FormGroup, Input, Label } from "../ui";
 
 const ForgotPassword = () => {
   const { loading, error, success, message } = useSelector(
-    (state) => state.user
+    (state) => state.user,
   );
   const dispatch = useDispatch();
   const [userEmail, setUserEmail] = useState("");
@@ -41,35 +40,42 @@ const ForgotPassword = () => {
   }, [dispatch, success, message]);
 
   return (
-    <>
-      <Navbar />
-      <PageTitle title="Forgot Password" />
-      <div className="auth-page">
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <h2 className="form-title text-center text-2xl font-semibold text-text-primary">
-            Forgot Password
-          </h2>
+    <AuthLayout
+      title="Forgot Password | ShopEasy"
+      eyebrow="Account recovery"
+      heading="Forgot password?"
+      subtitle="Enter your email and we'll send you a link to reset your password."
+      footer={
+        <p>
+          Remember your password? <Link to="/login">Back to sign in</Link>
+        </p>
+      }
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <FormGroup>
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            type="email"
+            id="email"
+            placeholder="you@example.com"
+            required
+            name="email"
+            value={userEmail}
+            onChange={(e) => setUserEmail(e.target.value)}
+            autoComplete="email"
+          />
+        </FormGroup>
 
-          <FormGroup>
-            <Label htmlFor="email">Email Address</Label>
-            <Input
-              type="email"
-              id="email"
-              placeholder="xyz@gmail.com"
-              required
-              name="email"
-              value={userEmail}
-              onChange={(e) => setUserEmail(e.target.value)}
-            />
-          </FormGroup>
-
-          <Button type="submit" loading={loading} disabled={loading} className="w-full">
-            {loading ? "Sending.." : "Send"}
-          </Button>
-        </form>
-      </div>
-      <Footer />
-    </>
+        <Button
+          type="submit"
+          loading={loading}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? "Sending…" : "Send reset link"}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 };
 

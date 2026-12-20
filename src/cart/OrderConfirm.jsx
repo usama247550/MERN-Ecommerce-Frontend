@@ -1,139 +1,152 @@
 import React from "react";
-import ShippingPath from "./ShippingPath";
-import "../css/OrderConfirm.css";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
-import PageTitle from "../component/PageTitle";
+import CheckoutLayout from "../component/checkout/CheckoutLayout";
+import { formatProductName } from "../utils/formatProductName";
 
 const OrderConfirm = () => {
   const navigate = useNavigate();
   const { shippingDetails, cartItems } = useSelector((state) => state.cart);
   const { user } = useSelector((state) => state.user);
 
-  const subtotal = cartItems.reduce((acc, items) => {
-    return acc + items.price * items.quantity;
-  }, 0);
-
+  const subtotal = cartItems.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0,
+  );
   const tax = subtotal * 0.05;
   const shipping = subtotal < 1000 ? 0 : 500;
   const total = subtotal + tax + shipping;
 
   const handleProceed = () => {
-    const data = {
-      subtotal,
-      tax,
-      shipping,
-      total,
-    };
-    sessionStorage.setItem("payment", JSON.stringify(data));
-
+    sessionStorage.setItem(
+      "payment",
+      JSON.stringify({ subtotal, tax, shipping, total }),
+    );
+    sessionStorage.setItem(
+      "checkoutShipping",
+      JSON.stringify(shippingDetails),
+    );
+    sessionStorage.setItem("checkoutCart", JSON.stringify(cartItems));
     navigate("/payment");
   };
 
+  const addressLine = [
+    shippingDetails?.address,
+    shippingDetails?.city,
+    shippingDetails?.state,
+    shippingDetails?.country,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
-    <>
-      <Navbar />
-      <ShippingPath currentStep={2} />
-      <div className="order-confirm-container">
-        <div className="shipping-details">
-          <h3>Shipping Details</h3>
-          <table className="shipping-table">
-            <tbody>
-              <tr>
-                <td>
-                  <strong>Name:</strong>
-                </td>
-                <td>{user.name}</td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>Phone:</strong>
-                </td>
-                <td>{shippingDetails.number}</td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>Address:</strong>
-                </td>
-                <td>
-                  <address style={{ whiteSpace: "pre-line" }}>
-                    {`${shippingDetails.address}, 
-                    ${shippingDetails.state}, ${shippingDetails.country}`}
-                  </address>
-                </td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    <CheckoutLayout
+      step={2}
+      pageTitle="Confirm Order | ShopEasy"
+      title="Review your order"
+      subtitle="Check shipping details and items before proceeding to payment."
+    >
+      <div className="checkout-confirm-layout">
+        <div className="checkout-confirm-main" aria-label="Order details">
+          <section className="checkout-panel">
+            <h2 className="checkout-panel__title">Shipping details</h2>
+            <dl className="checkout-ship-grid">
+              <div className="checkout-ship-row">
+                <dt>Name</dt>
+                <dd>{user?.name || "—"}</dd>
+              </div>
+              <div className="checkout-ship-row">
+                <dt>Phone</dt>
+                <dd>{shippingDetails?.number || "—"}</dd>
+              </div>
+              <div className="checkout-ship-row">
+                <dt>Address</dt>
+                <dd>{addressLine || "—"}</dd>
+              </div>
+              <div className="checkout-ship-row">
+                <dt>Postal code</dt>
+                <dd>{shippingDetails?.pinCode || "—"}</dd>
+              </div>
+            </dl>
+            <p className="checkout-panel__footer">
+              <Link to="/shipping" className="checkout-btn checkout-btn--ghost">
+                Edit shipping
+              </Link>
+            </p>
+          </section>
 
-        <div className="cart-items-section">
-          <h3>Your Cart Items</h3>
-          <table className="cart-table">
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Product</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
+          <section className="checkout-panel">
+            <h2 className="checkout-panel__title">Cart items</h2>
+            <div className="checkout-items">
               {cartItems.map((item) => (
-                <tr key={item.productId}>
-                  <td>
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="cart-img"
-                    />
-                  </td>
-                  <td>{item.name}</td>
-                  <td>Rs {item.price}/-</td>
-                  <td>{item.quantity}</td>
-                  <td>Rs {item.price * item.quantity}/-</td>
-                </tr>
+                <article className="checkout-item" key={item.productId}>
+                  <img
+                    src={item.image}
+                    alt=""
+                    className="checkout-item__thumb"
+                  />
+                  <div>
+                    <p className="checkout-item__name">
+                      {formatProductName(item.name)}
+                    </p>
+                    <p className="checkout-item__meta">
+                      PKR {item.price.toLocaleString()} × {item.quantity}
+                    </p>
+                  </div>
+                  <p className="checkout-item__total">
+                    PKR {(item.price * item.quantity).toLocaleString()}
+                  </p>
+                </article>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </section>
         </div>
 
-        <div className="order-summary">
-          <h3>Order Summary</h3>
-          <table className="summary-table">
-            <tbody>
-              <tr>
-                <th>Subtotal:</th>
-                <td>Rs {subtotal.toFixed(2)}</td>
-              </tr>
-              <tr>
-                <th>Shipping Charges:</th>
-                <td>{shipping === 0 ? "Free" : `Rs ${shipping.toFixed(2)}`}</td>
-              </tr>
-              <tr>
-                <th>GST (5%):</th>
-                <td>Rs {tax.toFixed(2)}</td>
-              </tr>
-              <tr className="total-row">
-                <td>
-                  <strong>Total:</strong>
-                </td>
-                <td>
-                  <strong>Rs {total.toFixed(2)}</strong>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <button className="proceed-btn" onClick={handleProceed}>
-            Proceed to Payment
-          </button>
-        </div>
+        <aside className="checkout-panel checkout-summary-sticky">
+          <h2 className="checkout-panel__title">Order summary</h2>
+          <div className="checkout-totals">
+            <div className="checkout-totals__row">
+              <span>Subtotal</span>
+              <span>PKR {subtotal.toLocaleString()}</span>
+            </div>
+            <div className="checkout-totals__row">
+              <span>Tax (5%)</span>
+              <span>PKR {Math.round(tax).toLocaleString()}</span>
+            </div>
+            <div className="checkout-totals__row">
+              <span>Shipping</span>
+              <span>
+                {shipping === 0 ? (
+                  <span className="checkout-totals__free">Free</span>
+                ) : (
+                  `PKR ${shipping.toLocaleString()}`
+                )}
+              </span>
+            </div>
+            <div className="checkout-totals__row checkout-totals__row--grand">
+              <span>Total</span>
+              <span className="checkout-totals__grand">
+                PKR {total.toLocaleString()}
+              </span>
+            </div>
+          </div>
+          <form
+            className="checkout-summary-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleProceed();
+            }}
+          >
+            <button type="submit" className="checkout-btn checkout-btn--primary">
+              Proceed to payment
+            </button>
+            <Link to="/cart" className="checkout-btn checkout-btn--ghost">
+              Back to cart
+            </Link>
+          </form>
+        </aside>
       </div>
-      <Footer />
-    </>
+    </CheckoutLayout>
   );
 };
 

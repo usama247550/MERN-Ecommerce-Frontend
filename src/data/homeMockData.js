@@ -113,6 +113,38 @@ export const whyChooseUsItems = [
   },
 ];
 
+export const promoCards = [
+  {
+    id: "summer-sale",
+    badge: "Up to 40% Off",
+    title: "Summer Style Sale",
+    description: "Refresh your wardrobe with trending fashion picks.",
+    link: "/products?category=men",
+    image: "/images/img1.jpg",
+    accent: "from-rose-500 to-orange-500",
+  },
+  {
+    id: "tech-deals",
+    badge: "Hot Deals",
+    title: "Electronics & Gadgets",
+    description: "Phones, laptops & accessories at great prices.",
+    link: "/products?category=phone",
+    image: "/images/img3.jpg",
+    accent: "from-primary-600 to-indigo-600",
+  },
+];
+
+export const brands = [
+  { name: "Samsung", color: "#1428A0" },
+  { name: "Apple", color: "#1D1D1F" },
+  { name: "Dell", color: "#007DB8" },
+  { name: "Nike", color: "#111111" },
+  { name: "Adidas", color: "#0050A0" },
+  { name: "Sony", color: "#000000" },
+  { name: "HP", color: "#0096D6" },
+  { name: "Levi's", color: "#C41230" },
+];
+
 export const testimonials = [
   {
     id: 1,

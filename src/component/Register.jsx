@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -8,7 +6,8 @@ import {
   removeError,
   removeSuccess,
 } from "../features/user/userSlice.js";
-import PageTitle from "./PageTitle.jsx";
+import { toast } from "react-toastify";
+import AuthLayout from "./auth/AuthLayout";
 import { Button, FormGroup, Input, Label } from "../ui";
 
 const Register = () => {
@@ -52,102 +51,111 @@ const Register = () => {
 
   useEffect(() => {
     if (error) {
+      toast.error(error, { autoClose: 3000 });
       dispatch(removeError());
     }
   }, [dispatch, error]);
 
   useEffect(() => {
     if (success) {
+      toast.success("Account created. Please sign in.", { autoClose: 3000 });
       dispatch(removeSuccess());
       navigate("/login");
     }
   }, [dispatch, navigate, success]);
 
   return (
-    <>
-      <Navbar />
-      <PageTitle title="Sign up" />
-      <div className="auth-page">
-        <form
-          className="auth-form"
-          onSubmit={handleSubmit}
-          encType="multipart/form-data"
-        >
-          <h2 className="form-title text-center text-2xl font-semibold text-text-primary">
-            Create Account
-          </h2>
-
+    <AuthLayout
+      title="Create Account | ShopEasy"
+      eyebrow="Join ShopEasy"
+      heading="Create account"
+      subtitle="A few details to get you started — shopping takes less than a minute."
+      footer={
+        <p>
+          Already have an account?{" "}
+          <Link to="/login">Sign in here</Link>
+        </p>
+      }
+    >
+      <form
+        className="auth-form"
+        onSubmit={handleSubmit}
+        encType="multipart/form-data"
+      >
+        <div className="auth-avatar">
           <img
             src={previewAvatar}
             alt="Profile preview"
-            className="mx-auto h-[70px] w-[70px] rounded-full object-cover"
+            className="auth-avatar__image"
           />
+          <span className="auth-avatar__label">Profile photo</span>
+        </div>
 
-          <FormGroup>
-            <Label htmlFor="name">Full Name</Label>
-            <Input
-              type="text"
-              id="name"
-              placeholder="Enter your name"
-              required
-              name="name"
-              value={name}
-              onChange={handleChange}
-            />
-          </FormGroup>
+        <FormGroup>
+          <Label htmlFor="name">Full name</Label>
+          <Input
+            type="text"
+            id="name"
+            placeholder="Your name"
+            required
+            name="name"
+            value={name}
+            onChange={handleChange}
+            autoComplete="name"
+          />
+        </FormGroup>
 
-          <FormGroup>
-            <Label htmlFor="email">Email Address</Label>
-            <Input
-              type="email"
-              id="email"
-              placeholder="xyz@gmail.com"
-              required
-              name="email"
-              value={email}
-              onChange={handleChange}
-            />
-          </FormGroup>
+        <FormGroup>
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            type="email"
+            id="email"
+            placeholder="you@example.com"
+            required
+            name="email"
+            value={email}
+            onChange={handleChange}
+            autoComplete="email"
+          />
+        </FormGroup>
 
-          <FormGroup>
-            <Label htmlFor="password">Password</Label>
-            <Input
-              type="password"
-              id="password"
-              placeholder="Min 6 characters"
-              required
-              name="password"
-              value={password}
-              onChange={handleChange}
-            />
-          </FormGroup>
+        <FormGroup>
+          <Label htmlFor="password">Password</Label>
+          <Input
+            type="password"
+            id="password"
+            placeholder="At least 6 characters"
+            required
+            name="password"
+            value={password}
+            onChange={handleChange}
+            autoComplete="new-password"
+          />
+        </FormGroup>
 
-          <FormGroup>
-            <Label htmlFor="avatar">Upload Image</Label>
-            <Input
-              type="file"
-              id="avatar"
-              required
-              name="avatar"
-              onChange={handleChange}
-              accept="image/*"
-            />
-          </FormGroup>
+        <FormGroup>
+          <Label htmlFor="avatar">Upload photo</Label>
+          <Input
+            type="file"
+            id="avatar"
+            required
+            name="avatar"
+            onChange={handleChange}
+            accept="image/*"
+            className="auth-file__input"
+          />
+        </FormGroup>
 
-          <Button type="submit" loading={loading} disabled={loading} className="w-full">
-            {loading ? "Sign Up.." : "Sign Up"}
-          </Button>
-
-          <p className="small-text text-center">
-            Already have an account?{" "}
-            <Link className="link-accent" to="/login">
-              Sign in here
-            </Link>
-          </p>
-        </form>
-      </div>
-      <Footer />
-    </>
+        <Button
+          type="submit"
+          loading={loading}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? "Creating account…" : "Create account"}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 };
 
