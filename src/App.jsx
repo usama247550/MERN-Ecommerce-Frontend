@@ -42,6 +42,17 @@ const App = () => {
     dispatch(getUser());
   }, [dispatch]);
 
+  // When tab returns from Stripe etc., refresh session (mobile-friendly)
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        dispatch(getUser());
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [dispatch]);
+
   return (
     <>
       <BrowserRouter>
@@ -96,7 +107,10 @@ const App = () => {
 
           <Route path="/success" element={<Success />} />
           <Route path="/cancel" element={<Cancel />} />
-          <Route path="/user/order" element={<Order />} />
+          <Route
+            path="/user/order"
+            element={<ProtectedRoute element={<Order />} />}
+          />
 
           <Route
             path="/orderDetails/:id"

@@ -1,5 +1,27 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../../config/axiosConfig.js";
+import axiosInstance, { AUTH_TOKEN_KEY } from "../../config/axiosConfig.js";
+
+const apiMessage = (payload, fallback) =>
+  payload?.message || payload?.Message || fallback;
+
+const persistSession = (user, token) => {
+  if (user) {
+    localStorage.setItem("user", JSON.stringify(user));
+  }
+  localStorage.setItem(
+    "isAuthenticated",
+    JSON.stringify(Boolean(user)),
+  );
+  if (token) {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+  }
+};
+
+const clearSession = () => {
+  localStorage.removeItem("user");
+  localStorage.removeItem("isAuthenticated");
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+};
 
 export const register = createAsyncThunk(
   "user/register",
@@ -182,19 +204,17 @@ const userSlice = createSlice({
         state.user = action.payload?.user || null;
         state.success = action.payload.success;
         state.isAuthenticated = Boolean(action.payload?.user);
-
-        localStorage.setItem("user", JSON.stringify(state.user));
-        localStorage.setItem(
-          "isAuthenticated",
-          JSON.stringify(state.isAuthenticated),
-        );
+        persistSession(state.user, action.payload?.token);
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
-        state.error =
-          action.payload.message || "Registration failed, Try again later";
+        state.error = apiMessage(
+          action.payload,
+          "Registration failed, Try again later",
+        );
         state.user = null;
         state.isAuthenticated = false;
+        clearSession();
       });
 
     builder
@@ -208,19 +228,14 @@ const userSlice = createSlice({
         state.user = action.payload?.user || null;
         state.success = action.payload.success;
         state.isAuthenticated = Boolean(action.payload?.user);
-
-        localStorage.setItem("user", JSON.stringify(state.user));
-        localStorage.setItem(
-          "isAuthenticated",
-          JSON.stringify(state.isAuthenticated),
-        );
+        persistSession(state.user, action.payload?.token);
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
-        state.error =
-          action.payload.message || "Logout failed, Try again later";
+        state.error = apiMessage(action.payload, "Login failed, Try again later");
         state.user = null;
         state.isAuthenticated = false;
+        clearSession();
       });
 
     builder
@@ -234,25 +249,15 @@ const userSlice = createSlice({
         state.user = action.payload?.user || null;
         state.success = action.payload.success;
         state.isAuthenticated = Boolean(action.payload?.user);
-
-        localStorage.setItem("user", JSON.stringify(state.user));
-        localStorage.setItem(
-          "isAuthenticated",
-          JSON.stringify(state.isAuthenticated),
-        );
+        const existingToken = localStorage.getItem(AUTH_TOKEN_KEY);
+        persistSession(state.user, action.payload?.token || existingToken);
       })
-      .addCase(getUser.rejected, (state, action) => {
+      .addCase(getUser.rejected, (state) => {
         state.loading = false;
-        state.error = action.payload.message || "User not found";
+        state.error = null;
         state.user = null;
         state.isAuthenticated = false;
-
-        if (action.payload?.statusCode === 401) {
-          state.user = null;
-          state.isAuthenticated = false;
-          localStorage.removeItem("user");
-          localStorage.removeItem("isAuthenticated");
-        }
+        clearSession();
       });
 
     builder
@@ -260,19 +265,20 @@ const userSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(userLogout.fulfilled, (state, action) => {
+      .addCase(userLogout.fulfilled, (state) => {
         state.loading = false;
         state.error = null;
-        state.user  = null;
+        state.user = null;
         state.success = false;
         state.isAuthenticated = false;
-
-        localStorage.removeItem("user");
-        localStorage.removeItem("isAuthenticated");
+        clearSession();
       })
       .addCase(userLogout.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message || "Logout failed";
+        state.error = apiMessage(action.payload, "Logout failed");
+        clearSession();
+        state.user = null;
+        state.isAuthenticated = false;
       });
 
     builder

@@ -11,15 +11,23 @@ import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
 import PageTitle from "../component/PageTitle.jsx";
 
+const getApiMessage = (payload) =>
+  payload?.message || payload?.Message || null;
+
 const Order = () => {
   const { loading, error, success, orders } = useSelector(
-    (state) => state.order
+    (state) => state.order,
+  );
+  const { isAuthenticated, loading: userLoading } = useSelector(
+    (state) => state.user,
   );
 
   const dispatch = useDispatch();
+
   useEffect(() => {
+    if (userLoading || !isAuthenticated) return;
     dispatch(getOrder());
-  }, [dispatch]);
+  }, [dispatch, isAuthenticated, userLoading]);
 
   useEffect(() => {
     if (success) {
@@ -28,19 +36,27 @@ const Order = () => {
   }, [dispatch, success]);
 
   useEffect(() => {
-    if (error) {
-      toast.error(error);
+    if (!error) return;
+    const message =
+      typeof error === "string" ? error : getApiMessage(error) || error;
+    if (message.toLowerCase().includes("invalid user")) {
       dispatch(removeError());
+      return;
     }
+    toast.error(message);
+    dispatch(removeError());
   }, [dispatch, error]);
+
+  const showLoader = userLoading || loading;
+
   return (
     <>
       <Navbar />
-      {loading ? (
+      {showLoader ? (
         <Loader />
       ) : (
         <>
-        <PageTitle title="My Orders"/>
+          <PageTitle title="My Orders | ShopEasy" />
           <div className="order-container">
             <h2 className="order-title">My Orders</h2>
             <table className="order-table">
@@ -66,14 +82,14 @@ const Order = () => {
                             order.orderStatus === "Delivered"
                               ? "delivered"
                               : order.orderStatus === "Processing"
-                              ? "processing"
-                              : "pending"
+                                ? "processing"
+                                : "pending"
                           }`}
                         >
                           {order.orderStatus}
                         </span>
                       </td>
-                      <td>Rs {order.totalPrice?.toLocaleString()}/-</td>
+                      <td>PKR {order.totalPrice?.toLocaleString()}</td>
                       <td>
                         <Link
                           to={`/orderDetails/${order._id}`}

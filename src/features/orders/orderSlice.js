@@ -91,7 +91,11 @@ const orderSlice = createSlice({
       })
       .addCase(getOrder.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload.message || "failed to fetch orders ";
+        const payload = action.payload;
+        state.error =
+          payload?.message ||
+          payload?.Message ||
+          (typeof payload === "string" ? payload : "Failed to fetch orders");
       });
 
     builder

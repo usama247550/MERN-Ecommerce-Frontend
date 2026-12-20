@@ -1,22 +1,34 @@
 import axios from "axios";
 
 /**
- * Axios instance configured for API calls
- * 
- * Development: Uses VITE_API_URL from .env.development (http://localhost:5000)
- * Production: Uses VITE_API_URL from .env.production or Vercel env vars
- * 
- * Key features:
- * - baseURL: Automatically prepends domain to all /api/v1/* paths
- * - withCredentials: true - Sends & receives cookies (required for JWT auth)
- * - Falls back to "/" if env var not set
+ * Dev: always use "/" so Vite proxies /api to the backend (works on mobile LAN IP).
+ * Prod: VITE_API_URL points at the deployed API.
  */
-
-const API_URL = import.meta.env.VITE_API_URL || "/";
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.DEV
+  ? "/"
+  : rawApiUrl === undefined || rawApiUrl === "" || rawApiUrl === "/"
+    ? "/"
+    : String(rawApiUrl).replace(/\/$/, "");
 
 const axiosInstance = axios.create({
   baseURL: API_URL,
-  withCredentials: true,  // CRITICAL: Allows cookies to be sent/received
+  withCredentials: true,
 });
 
+const AUTH_TOKEN_KEY = "authToken";
+
+axiosInstance.interceptors.request.use((config) => {
+  try {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {
+    /* ignore */
+  }
+  return config;
+});
+
+export { AUTH_TOKEN_KEY };
 export default axiosInstance;

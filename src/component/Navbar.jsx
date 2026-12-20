@@ -258,21 +258,38 @@ const Navbar = () => {
             ))}
           </ul>
 
-          {!isAuthenticated && (
+          {isAuthenticated ? (
+            <div className="mt-4 space-y-1 border-t border-white/10 px-1 pt-4">
+              <Link
+                to="/user/order"
+                onClick={closeMenu}
+                className="block rounded-xl px-4 py-3 text-base font-medium text-gray-300 transition-colors hover:bg-white/8 hover:text-white"
+              >
+                My orders
+              </Link>
+              <Link
+                to="/profile"
+                onClick={closeMenu}
+                className="block rounded-xl px-4 py-3 text-base font-medium text-gray-300 transition-colors hover:bg-white/8 hover:text-white"
+              >
+                My account
+              </Link>
+            </div>
+          ) : (
             <div className="mt-4 space-y-2 border-t border-white/10 px-1 pt-4">
               <Link
                 to="/login"
                 onClick={closeMenu}
                 className="btn-primary block w-full text-center"
               >
-                Login
+                Sign in
               </Link>
               <Link
                 to="/register"
                 onClick={closeMenu}
                 className="block w-full rounded-lg border border-white/20 bg-transparent px-4 py-2.5 text-center text-sm font-medium text-gray-300 transition-colors hover:border-white/40 hover:text-white"
               >
-                Create Account
+                Create account
               </Link>
             </div>
           )}
