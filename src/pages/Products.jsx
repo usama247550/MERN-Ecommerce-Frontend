@@ -119,7 +119,7 @@ const Products = () => {
 
       <main className="products-page">
         {loading ? (
-          <Loader />
+          <Loader variant="products" />
         ) : (
           <>
           <div className="page-container products-mobile-nav">

@@ -80,7 +80,7 @@ const OrderDetails = () => {
       <div className="order-detail-page">
         <div className="order-detail-page__inner">
           {loading || !order?._id ? (
-            <Loader />
+            <Loader variant="orderDetail" />
           ) : (
             <>
               <p className="order-detail-id">

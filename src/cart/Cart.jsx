@@ -38,7 +38,7 @@ const Cart = () => {
       <PageTitle title="Shopping Cart | ShopEasy" />
       <Navbar />
       {loading ? (
-        <Loader />
+        <Loader variant="cart" />
       ) : (
         <main className="cart-page">
           <PageHero

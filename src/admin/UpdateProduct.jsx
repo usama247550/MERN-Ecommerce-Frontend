@@ -1,8 +1,4 @@
 import React, { useEffect, useState } from "react";
-import "../css/styleAdmin/CreateProduct.css";
-import Loader from "../component/Loader";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
@@ -12,13 +8,15 @@ import {
 } from "../features/admin/adminSlice.js";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchSingleProduct } from "../features/products/productSlice.js";
-import PageTitle from "../component/PageTitle";
+import AdminLayout from "../component/admin/AdminLayout";
 
 const UpdateProduct = () => {
   const { id } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleProduct } = useSelector((state) => state.Products);
+  const { singleProduct, loading: productLoading } = useSelector(
+    (state) => state.Products
+  );
   const { loading, success, error } = useSelector((state) => state.admin);
   const [product, setProduct] = useState({
     name: "",
@@ -32,11 +30,9 @@ const UpdateProduct = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setProduct({
-      ...product,
-      [name]: value,
-    });
+    setProduct({ ...product, [name]: value });
   };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const { name, price, description, category } = product;
@@ -52,18 +48,15 @@ const UpdateProduct = () => {
   };
 
   useEffect(() => {
-    if (id) {
-      dispatch(fetchSingleProduct(id));
-    }
+    if (id) dispatch(fetchSingleProduct(id));
   }, [dispatch, id]);
 
   useEffect(() => {
     if (success) {
-      toast.success("Product updated successfully!");
+      toast.success("Product updated successfully.");
       dispatch(removeSuccess());
       navigate("/ProductList");
     }
-
     if (error) {
       toast.error(error);
       dispatch(removeError());
@@ -87,105 +80,111 @@ const UpdateProduct = () => {
   };
 
   useEffect(() => {
-    if (singleProduct) {
+    if (singleProduct?.product) {
       setProduct({
-        name: singleProduct.product?.name,
-        price: singleProduct.product?.price,
-        description: singleProduct.product?.description,
-        category: singleProduct?.product?.category,
+        name: singleProduct.product.name,
+        price: singleProduct.product.price,
+        description: singleProduct.product.description,
+        category: singleProduct.product.category,
       });
     }
   }, [singleProduct]);
 
   return (
-    <>
-      <Navbar />
-      <>
-        <PageTitle title="Update Product" />
-        <div className="create-product-container">
-          <h2 className="create-product-heading">Update Product</h2>
-          <form className="create-product-form" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label>Product Name</label>
-              <input
-                type="text"
-                placeholder="Enter product name"
-                name="name"
-                value={product.name || ""}
-                onChange={handleChange}
-              />
-            </div>
+    <AdminLayout
+      pageTitle="Update Product"
+      title="Edit product"
+      subtitle="Update pricing, copy, category, or images."
+      loading={productLoading}
+      loadingVariant="form"
+    >
+      <section className="admin-panel">
+        <form className="admin-form" onSubmit={handleSubmit}>
+          <div className="admin-form__group">
+            <label htmlFor="name">Product name</label>
+            <input
+              id="name"
+              type="text"
+              name="name"
+              value={product.name || ""}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="form-group">
-              <label>Price</label>
-              <input
-                type="number"
-                placeholder="Enter product price"
-                name="price"
-                value={product.price || ""}
-                onChange={handleChange}
-              />
-            </div>
+          <div className="admin-form__group">
+            <label htmlFor="price">Price (PKR)</label>
+            <input
+              id="price"
+              type="number"
+              min="0"
+              name="price"
+              value={product.price || ""}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="form-group">
-              <label>Description</label>
-              <textarea
-                rows="4"
-                placeholder="Enter product description"
-                name="description"
-                value={product.description || ""}
-                onChange={handleChange}
-              ></textarea>
-            </div>
+          <div className="admin-form__group">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              rows="4"
+              name="description"
+              value={product.description || ""}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-            <div className="form-group">
-              <label>Category</label>
-              <select
-                name="category"
-                value={product.category || ""}
-                onChange={handleChange}
-              >
-                <option value="">Choose Category</option>
-                {categories.map((category, index) => {
-                  return (
-                    <option key={index} value={category}>
-                      {category}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>Product Images</label>
-              <input type="file" multiple name="image" onChange={createImage} />
-            </div>
-            <div className="preview">
-              {previewImg.map((img, ind) => {
-                return (
-                  <img
-                    key={ind}
-                    src={img}
-                    alt="preview"
-                    className="image-preview"
-                  />
-                );
-              })}
-            </div>
-            <button
-              type="submit"
-              className={
-                loading ? "create-btn create-btn-loading" : "create-btn"
-              }
-              disabled={loading}
+          <div className="admin-form__group">
+            <label htmlFor="category">Category</label>
+            <select
+              id="category"
+              name="category"
+              value={product.category || ""}
+              onChange={handleChange}
+              required
             >
-              {loading ? "Updating.." : "Update"}
-            </button>
-          </form>
-        </div>
-      </>
-      <Footer />
-    </>
+              <option value="">Choose category</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="admin-form__group">
+            <label htmlFor="image">Replace images (optional)</label>
+            <input
+              id="image"
+              type="file"
+              multiple
+              accept="image/*"
+              name="image"
+              onChange={createImage}
+            />
+          </div>
+          {previewImg.length > 0 ? (
+            <div className="admin-form__previews">
+              {previewImg.map((img, ind) => (
+                <img
+                  key={ind}
+                  src={img}
+                  alt="Preview"
+                  className="admin-form__preview"
+                />
+              ))}
+            </div>
+          ) : null}
+
+          <button type="submit" className="admin-btn" disabled={loading}>
+            {loading ? "Saving…" : "Save changes"}
+          </button>
+        </form>
+      </section>
+    </AdminLayout>
   );
 };
 

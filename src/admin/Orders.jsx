@@ -7,17 +7,20 @@ import {
   getAllOrders,
   removeError,
   removeMessage,
-  removeSuccess,
 } from "../features/admin/adminSlice";
-import Loader from "../component/Loader";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
 import { toast } from "react-toastify";
-import PageTitle from "../component/PageTitle";
+import AdminLayout from "../component/admin/AdminLayout";
+import { formatMoney } from "../utils/formatMoney";
+
+const orderBadgeClass = (status) => {
+  if (status === "Delivered") return "admin-badge admin-badge--delivered";
+  if (status === "Processing") return "admin-badge admin-badge--processing";
+  return "admin-badge admin-badge--pending";
+};
 
 const Orders = () => {
   const dispatch = useDispatch();
-  const { orders, loading, error, success, message } = useSelector(
+  const { orders, loading, error, message } = useSelector(
     (state) => state.admin
   );
 
@@ -26,10 +29,7 @@ const Orders = () => {
   }, [dispatch]);
 
   const removeOrder = (id) => {
-    const confirm = window.confirm(
-      "Are you sure you want to delete this order"
-    );
-    if (confirm) {
+    if (window.confirm("Delete this order? This cannot be undone.")) {
       dispatch(deleteOrder(id));
     }
   };
@@ -39,7 +39,6 @@ const Orders = () => {
       toast.error(error);
       dispatch(removeError());
     }
-
     if (message) {
       toast.success(message);
       dispatch(removeMessage());
@@ -48,72 +47,69 @@ const Orders = () => {
   }, [error, message, dispatch]);
 
   return (
-    <>
-      <Navbar />
-      {loading ? (
-        <Loader />
-      ) : (
-        <>
-          <PageTitle title="Orders" />
-          <div className="productListContainer">
-            <h2 className="productListHeading">All Order</h2>
-
-            <table className="productTable">
+    <AdminLayout
+      pageTitle="Orders"
+      title="Orders"
+      subtitle={`${orders.length} order${orders.length === 1 ? "" : "s"}`}
+      loading={loading}
+    >
+      <section className="admin-panel">
+        {orders.length === 0 ? (
+          <p className="admin-empty">No orders yet.</p>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Sr No</th>
-                  <th>OrderID</th>
+                  <th>#</th>
+                  <th>Order ID</th>
                   <th>Status</th>
-                  <th>Price</th>
-                  <th>NumberOfItems</th>
-                  <th>Action</th>
+                  <th>Total</th>
+                  <th>Items</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
-
               <tbody>
                 {orders.map((order, index) => (
-                  <tr key={index}>
+                  <tr key={order._id}>
                     <td>{index + 1}</td>
-                    <td>{order._id}</td>
+                    <td className="admin-table__id" title={order._id}>
+                      {order._id}
+                    </td>
                     <td>
-                      <span
-                        className={`status ${
-                          order.orderStatus === "Delivered"
-                            ? "delivered"
-                            : order.orderStatus === "Processing"
-                            ? "processing"
-                            : "pending"
-                        }`}
-                      >
-                        {order?.orderStatus}
+                      <span className={orderBadgeClass(order.orderStatus)}>
+                        {order.orderStatus}
                       </span>
                     </td>
-                    <td>{order.totalPrice}</td>
-                    <td>{order.orderItems?.length}</td>
+                    <td>{formatMoney(order.totalPrice)}</td>
+                    <td>{order.orderItems?.length ?? 0}</td>
                     <td>
-                      <Link
-                        to={`/admin/updateOrder/${order._id}`}
-                        className="editBtn"
-                      >
-                        <MdModeEditOutline />
-                      </Link>
-                      <button
-                        className="deleteBtn"
-                        onClick={() => removeOrder(order?._id)}
-                      >
-                        <MdDelete />
-                      </button>
+                      <div className="admin-actions">
+                        <Link
+                          to={`/admin/updateOrder/${order._id}`}
+                          className="admin-icon-btn"
+                          title="Update status"
+                        >
+                          <MdModeEditOutline />
+                        </Link>
+                        <button
+                          type="button"
+                          className="admin-icon-btn admin-icon-btn--danger"
+                          onClick={() => removeOrder(order._id)}
+                          title="Delete order"
+                        >
+                          <MdDelete />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </>
-      )}
-
-      <Footer />
-    </>
+        )}
+      </section>
+    </AdminLayout>
   );
 };
 

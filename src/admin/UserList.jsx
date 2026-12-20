@@ -1,9 +1,6 @@
 import React, { useEffect } from "react";
-import "../css/styleAdmin/ProductList.css";
 import { MdModeEditOutline, MdDelete } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
@@ -12,26 +9,27 @@ import {
   removeError,
   removeMessage,
 } from "../features/admin/adminSlice.js";
-import PageTitle from "../component/PageTitle";
+import AdminLayout from "../component/admin/AdminLayout";
 
 const UserList = () => {
   const dispatch = useDispatch();
-  const { users, error, message } = useSelector((state) => state.admin);
+  const { users, error, message, loading } = useSelector(
+    (state) => state.admin
+  );
 
   useEffect(() => {
     dispatch(getAllUsers());
   }, [dispatch]);
 
   const removeUser = (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this user?"
-    );
-    if (confirmDelete) {
+    if (window.confirm("Delete this user? This cannot be undone.")) {
       dispatch(deleteUser({ id }));
     }
   };
+
   useEffect(() => {
     if (message) {
+      toast.success(message);
       dispatch(removeMessage());
       dispatch(getAllUsers());
     }
@@ -45,52 +43,63 @@ const UserList = () => {
   }, [dispatch, error]);
 
   return (
-    <>
-      <Navbar />
-
-      <PageTitle title="User List" />
-
-      <div className="productListContainer">
-        <h2 className="productListHeading">User List</h2>
-
-        <table className="productTable">
-          <thead>
-            <tr>
-              <th>Sr No</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {users?.map((user, index) => (
-              <tr key={user._id}>
-                <td>{index + 1}</td>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.role}</td>
-
-                <td>
-                  <Link to={`/updateUserRole/${user._id}`} className="editBtn">
-                    <MdModeEditOutline />
-                  </Link>
-                  <button
-                    className="deleteBtn"
-                    onClick={() => removeUser(user?._id)}
-                  >
-                    <MdDelete />
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <Footer />
-    </>
+    <AdminLayout
+      pageTitle="User List"
+      title="Users"
+      subtitle={`${users?.length ?? 0} registered account${
+        users?.length === 1 ? "" : "s"
+      }`}
+      loading={loading}
+    >
+      <section className="admin-panel">
+        {!users?.length ? (
+          <p className="admin-empty">No users found.</p>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((user, index) => (
+                  <tr key={user._id}>
+                    <td>{index + 1}</td>
+                    <td>{user.name}</td>
+                    <td>{user.email}</td>
+                    <td style={{ textTransform: "capitalize" }}>{user.role}</td>
+                    <td>
+                      <div className="admin-actions">
+                        <Link
+                          to={`/updateUserRole/${user._id}`}
+                          className="admin-icon-btn"
+                          title="Edit role"
+                        >
+                          <MdModeEditOutline />
+                        </Link>
+                        <button
+                          type="button"
+                          className="admin-icon-btn admin-icon-btn--danger"
+                          onClick={() => removeUser(user._id)}
+                          title="Delete user"
+                        >
+                          <MdDelete />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </AdminLayout>
   );
 };
 

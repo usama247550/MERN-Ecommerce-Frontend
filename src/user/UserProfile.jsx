@@ -30,7 +30,7 @@ const UserProfile = () => {
         current="Profile"
         includeAccountCrumb={false}
       >
-        <Loader />
+        <Loader variant="account" />
       </AccountLayout>
     );
   }

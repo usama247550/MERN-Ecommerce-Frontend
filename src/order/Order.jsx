@@ -53,7 +53,7 @@ const Order = () => {
     <>
       <Navbar />
       {showLoader ? (
-        <Loader />
+        <Loader variant="orders" />
       ) : (
         <>
           <PageTitle title="My Orders | ShopEasy" />

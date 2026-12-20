@@ -146,7 +146,7 @@ const Success = () => {
     return (
       <>
         <Navbar />
-        <Loader />
+        <Loader variant="checkout" />
         <Footer />
       </>
     );

@@ -155,7 +155,7 @@ const ProductDetails = () => {
       />
       <Navbar />
       {loading ? (
-        <Loader />
+        <Loader variant="product" />
       ) : (
         <main className="pdp-page">
           <PageHero

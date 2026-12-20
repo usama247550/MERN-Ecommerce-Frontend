@@ -1,15 +1,44 @@
 import React from "react";
+import {
+  AccountProfileSkeleton,
+  AdminFormSkeleton,
+  AdminOrderSkeleton,
+  AdminTableSkeleton,
+  AuthCheckSkeleton,
+  CartPageSkeleton,
+  CheckoutSuccessSkeleton,
+  DefaultPageSkeleton,
+  HomePageSkeleton,
+  OrderDetailSkeleton,
+  OrderListSkeleton,
+  ProductDetailSkeleton,
+  ProductsPageSkeleton,
+} from "./skeletons/PageSkeletons";
+import "../css/Skeleton.css";
 
-const Loader = () => {
-  return (
-    <div className="flex min-h-[60vh] w-full items-center justify-center bg-surface-muted">
-      <div
-        className="h-14 w-14 animate-spin-slow rounded-full border-[6px] border-gray-200 border-t-primary-600 border-b-primary-600 shadow-sm"
-        role="status"
-        aria-label="Loading"
-      />
-    </div>
-  );
+const SKELETON_BY_VARIANT = {
+  home: HomePageSkeleton,
+  products: ProductsPageSkeleton,
+  product: ProductDetailSkeleton,
+  cart: CartPageSkeleton,
+  orders: OrderListSkeleton,
+  orderDetail: OrderDetailSkeleton,
+  account: AccountProfileSkeleton,
+  checkout: CheckoutSuccessSkeleton,
+  auth: AuthCheckSkeleton,
+  adminTable: AdminTableSkeleton,
+  adminForm: AdminFormSkeleton,
+  adminOrder: AdminOrderSkeleton,
+  default: DefaultPageSkeleton,
+};
+
+/**
+ * @deprecated Prefer importing a page skeleton directly from `./skeletons/PageSkeletons`.
+ * `Loader` remains as a variant router (skeleton, not spinner).
+ */
+const Loader = ({ variant = "default" }) => {
+  const SkeletonView = SKELETON_BY_VARIANT[variant] || DefaultPageSkeleton;
+  return <SkeletonView />;
 };
 
 export default Loader;

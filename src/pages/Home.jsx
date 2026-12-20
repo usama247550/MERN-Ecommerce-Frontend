@@ -50,7 +50,11 @@ const Home = () => {
     <>
       <PageTitle title={"Home"} />
       {loading ? (
-        <Loader />
+        <>
+          <Navbar />
+          <Loader variant="home" />
+          <Footer />
+        </>
       ) : (
         <>
           <Navbar />

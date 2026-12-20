@@ -1,7 +1,4 @@
 import React, { useEffect, useState } from "react";
-import "../css/styleAdmin/CreateProduct.css";
-import Navbar from "../component/Navbar";
-import Footer from "../component/Footer";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,7 +7,7 @@ import {
   removeError,
   removeSuccess,
 } from "../features/admin/adminSlice.js";
-import PageTitle from "../component/PageTitle";
+import AdminLayout from "../component/admin/AdminLayout";
 
 const CreateProduct = () => {
   const { loading, success, error } = useSelector((state) => state.admin);
@@ -28,13 +25,12 @@ const CreateProduct = () => {
   const navigate = useNavigate();
 
   const categories = ["phone", "laptop", "watch", "women", "men"];
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setProduct({
-      ...product,
-      [name]: value,
-    });
+    setProduct({ ...product, [name]: value });
   };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const { name, price, description, category } = product;
@@ -66,15 +62,8 @@ const CreateProduct = () => {
       return;
     }
     if (success) {
-      toast.success("Product created successfully!");
+      toast.success("Product created successfully.");
       dispatch(removeSuccess());
-      setProduct({
-        name: "",
-        price: "",
-        description: "",
-        category: "",
-      });
-      setPreviewImg([]);
       navigate("/ProductList");
     }
   }, [dispatch, success, isFirstRender, navigate]);
@@ -96,91 +85,101 @@ const CreateProduct = () => {
   };
 
   return (
-    <>
-      <PageTitle title="Create Product" />
-      <Navbar />
-      <div className="create-product-container">
-        <h2 className="create-product-heading">Create New Product</h2>
-        <form className="create-product-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Product Name</label>
+    <AdminLayout
+      pageTitle="Create Product"
+      title="Add product"
+      subtitle="Create a new catalog listing with images and details."
+    >
+      <section className="admin-panel">
+        <form className="admin-form" onSubmit={handleSubmit}>
+          <div className="admin-form__group">
+            <label htmlFor="name">Product name</label>
             <input
+              id="name"
               type="text"
-              placeholder="Enter product name"
+              placeholder="e.g. Premium leather watch"
               name="name"
               value={product.name}
               onChange={handleChange}
+              required
             />
           </div>
 
-          <div className="form-group">
-            <label>Price</label>
+          <div className="admin-form__group">
+            <label htmlFor="price">Price (PKR)</label>
             <input
+              id="price"
               type="number"
-              placeholder="Enter product price"
+              min="0"
+              placeholder="0"
               name="price"
               value={product.price}
               onChange={handleChange}
+              required
             />
           </div>
 
-          <div className="form-group">
-            <label>Description</label>
+          <div className="admin-form__group">
+            <label htmlFor="description">Description</label>
             <textarea
+              id="description"
               rows="4"
-              placeholder="Enter product description"
+              placeholder="Describe the product…"
               name="description"
               value={product.description}
               onChange={handleChange}
-            ></textarea>
+              required
+            />
           </div>
 
-          <div className="form-group">
-            <label>Category</label>
+          <div className="admin-form__group">
+            <label htmlFor="category">Category</label>
             <select
+              id="category"
               name="category"
               value={product.category}
               onChange={handleChange}
-              className="category-name"
+              required
             >
-              <option value="">Choose Category</option>
-              {categories.map((category, index) => {
-                return (
-                  <option key={index} value={category}>
-                    {category}
-                  </option>
-                );
-              })}
+              <option value="">Choose category</option>
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="form-group">
-            <label>Product Images</label>
-            <input type="file" multiple name="image" onChange={createImage} />
+          <div className="admin-form__group">
+            <label htmlFor="image">Product images</label>
+            <input
+              id="image"
+              type="file"
+              multiple
+              accept="image/*"
+              name="image"
+              onChange={createImage}
+            />
           </div>
-          <div className="preview">
-            {previewImg.map((img, ind) => {
-              return (
+          {previewImg.length > 0 ? (
+            <div className="admin-form__previews">
+              {previewImg.map((img, ind) => (
                 <img
                   key={ind}
                   src={img}
-                  alt="preview"
-                  className="image-preview"
+                  alt="Preview"
+                  className="admin-form__preview"
                 />
-              );
-            })}
-          </div>
-          <button
-            type="submit"
-            className={loading ? "create-btn create-btn-loading" : "create-btn"}
-            disabled={loading}
-          >
-            {loading ? "Processing.." : "Create"}
+              ))}
+            </div>
+          ) : null}
+
+          <button type="submit" className="admin-btn" disabled={loading}>
+            {loading ? "Creating…" : "Create product"}
           </button>
         </form>
-      </div>
-      <Footer />
-    </>
+      </section>
+    </AdminLayout>
   );
 };
 
