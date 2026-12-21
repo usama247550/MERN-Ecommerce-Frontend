@@ -6,7 +6,7 @@ import Loader from "../component/Loader";
 import AccountLayout from "../component/account/AccountLayout";
 
 const formatJoined = (createdAt) => {
-  if (!createdAt) return "—";
+  if (!createdAt) return "N/A";
   try {
     return new Date(createdAt).toLocaleDateString(undefined, {
       year: "numeric",

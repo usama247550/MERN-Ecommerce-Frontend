@@ -46,8 +46,8 @@ const Cart = () => {
             title="Shopping cart"
             subtitle={
               cartItems.length > 0
-                ? `Review your items before checkout — ${itemCount} ${itemCount === 1 ? "item" : "items"} in your bag.`
-                : "Your bag is empty — discover something you’ll love."
+                ? `Review your items before checkout. ${itemCount} ${itemCount === 1 ? "item" : "items"} in your bag.`
+                : "Your bag is empty. Discover something you'll love."
             }
           />
           {cartItems.length === 0 ? (

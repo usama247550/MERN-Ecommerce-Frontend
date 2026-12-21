@@ -48,7 +48,7 @@ const About = () => (
     <PageHero
       current="About Us"
       title="About ShopEasy"
-      subtitle="Shopping for what you need should feel easy — useful products, clear choices, and a convenient online experience in one place."
+      subtitle="Shopping for what you need should feel easy: useful products, clear choices, and a convenient online experience in one place."
     />
     <main className="about-page">
       <section className="about-intro">

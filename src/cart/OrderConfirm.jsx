@@ -53,19 +53,19 @@ const OrderConfirm = () => {
             <dl className="checkout-ship-grid">
               <div className="checkout-ship-row">
                 <dt>Name</dt>
-                <dd>{user?.name || "—"}</dd>
+                <dd>{user?.name || "N/A"}</dd>
               </div>
               <div className="checkout-ship-row">
                 <dt>Phone</dt>
-                <dd>{shippingDetails?.number || "—"}</dd>
+                <dd>{shippingDetails?.number || "N/A"}</dd>
               </div>
               <div className="checkout-ship-row">
                 <dt>Address</dt>
-                <dd>{addressLine || "—"}</dd>
+                <dd>{addressLine || "N/A"}</dd>
               </div>
               <div className="checkout-ship-row">
                 <dt>Postal code</dt>
-                <dd>{shippingDetails?.pinCode || "—"}</dd>
+                <dd>{shippingDetails?.pinCode || "N/A"}</dd>
               </div>
             </dl>
             <p className="checkout-panel__footer">

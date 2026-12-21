@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 /**
- * @param {"light" | "dark"} theme — light: white navbar; dark: footer / mobile drawer
+ * @param {"light" | "dark"} theme - light: white navbar; dark: footer / mobile drawer
  */
 const BrandLogo = ({ theme = "light", className = "", onClick }) => {
   const shopWordClass = theme === "light" ? "text-slate-900" : "text-white";

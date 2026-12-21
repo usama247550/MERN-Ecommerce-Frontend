@@ -86,7 +86,7 @@ const ProductList = () => {
                     </td>
                     <td>{formatProductName(product.name)}</td>
                     <td>{formatMoney(product.price)}</td>
-                    <td>{product.rating ?? "—"}</td>
+                    <td>{product.rating ?? "N/A"}</td>
                     <td style={{ textTransform: "capitalize" }}>
                       {product.category}
                     </td>

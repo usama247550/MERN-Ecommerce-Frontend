@@ -117,7 +117,7 @@ const ProductReviews = () => {
       <section className="admin-panel">
         <h2 className="admin-panel__title">
           {selectedProductId
-            ? `Reviews — ${formatProductName(selectedName || "Product")}`
+            ? `Reviews: ${formatProductName(selectedName || "Product")}`
             : "Product reviews"}
         </h2>
         {!selectedProductId ? (

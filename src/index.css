@@ -367,7 +367,7 @@
     linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f172a 100%);
 }
 
-/* Footer headings — !important beats legacy global h3 rules from page CSS */
+/* Footer headings - !important beats legacy global h3 rules from page CSS */
 .site-footer h3.footer-col-title,
 .site-footer button.footer-col-title {
   color: #ffffff !important;

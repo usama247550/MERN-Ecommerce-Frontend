@@ -19,7 +19,7 @@ const HeroSection = ({ heroImage = "/images/img1.jpg" }) => {
             <span className="text-primary-600">You&apos;ll Love</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg lg:mx-0">
-            Shop quality products at great prices — from tech and fashion to
+            Shop quality products at great prices, from tech and fashion to
             everyday essentials, all in one place.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">

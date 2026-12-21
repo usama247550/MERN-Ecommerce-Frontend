@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 
 const SLIDES = [
-  { src: "/images/img1.jpg", alt: "Trendy fashion — up to 50% off" },
-  { src: "/images/img2.jpg", alt: "Online shopping — special offers" },
+  { src: "/images/img1.jpg", alt: "Trendy fashion, up to 50% off" },
+  { src: "/images/img2.jpg", alt: "Online shopping, special offers" },
   { src: "/images/img3.jpg", alt: "New arrival gaming chair" },
 ];
 

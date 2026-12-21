@@ -66,24 +66,24 @@ const UpdateOrderStatus = () => {
               <dd>
                 {[shipping?.address, shipping?.city, shipping?.country]
                   .filter(Boolean)
-                  .join(", ") || "—"}
+                  .join(", ") || "N/A"}
               </dd>
             </div>
             <div>
               <dt>Phone</dt>
-              <dd>{shipping?.number || "—"}</dd>
+              <dd>{shipping?.number || "N/A"}</dd>
             </div>
             <div>
               <dt>Pin code</dt>
-              <dd>{shipping?.pinCode || "—"}</dd>
+              <dd>{shipping?.pinCode || "N/A"}</dd>
             </div>
             <div>
               <dt>Order status</dt>
-              <dd>{order?.orderStatus || "—"}</dd>
+              <dd>{order?.orderStatus || "N/A"}</dd>
             </div>
             <div>
               <dt>Payment</dt>
-              <dd>{order?.paymentInfo?.status || "—"}</dd>
+              <dd>{order?.paymentInfo?.status || "N/A"}</dd>
             </div>
             <div>
               <dt>Total</dt>

@@ -68,7 +68,7 @@ const Contact = () => {
       <PageHero
         current="Contact"
         title="Get in Touch"
-        subtitle="We'd love to hear from you. Reach out for questions, orders, or support — our team is here to help."
+        subtitle="We'd love to hear from you. Reach out for questions, orders, or support. Our team is here to help."
       />
       <main className="contact-page">
         <section className="page-container contact-content">

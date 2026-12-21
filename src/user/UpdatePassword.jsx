@@ -44,7 +44,7 @@ const UpdatePassword = () => {
 
   useEffect(() => {
     if (success) {
-      toast.success("Password updated — please sign in again", {
+      toast.success("Password updated. Please sign in again.", {
         autoClose: 3000,
       });
       dispatch(removeSuccess());

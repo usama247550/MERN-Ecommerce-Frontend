@@ -111,7 +111,7 @@ const Products = () => {
           </nav>
           <h1 className="products-hero__title">{pageTitle}</h1>
           <p className="products-hero__subtitle">
-            Browse our curated collection — quality products with secure
+            Browse our curated collection. Quality products with secure
             checkout and fast delivery.
           </p>
         </div>

@@ -49,7 +49,7 @@ const NewsletterCTA = () => {
                 Stay in the loop
               </h2>
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-400 sm:text-base">
-                New arrivals, flash sales, and member-only offers — straight to
+                New arrivals, flash sales, and member-only offers, straight to
                 your inbox. No spam.
               </p>
 

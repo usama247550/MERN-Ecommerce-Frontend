@@ -42,7 +42,7 @@ const FlashSale = ({ products = [] }) => {
               Flash Sale
             </h2>
             <p className="mt-1 text-sm text-text-secondary">
-              Limited-time picks — ends at midnight
+              Limited-time picks. Ends at midnight.
             </p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">

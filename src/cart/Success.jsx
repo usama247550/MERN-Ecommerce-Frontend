@@ -59,7 +59,7 @@ const Success = () => {
     }
 
     if (!cartItems?.length) {
-      toast.error("Your cart is empty — order cannot be created.");
+      toast.error("Your cart is empty. Order cannot be created.");
       setOrderFailed(true);
       return;
     }

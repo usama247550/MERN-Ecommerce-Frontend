@@ -19,7 +19,7 @@ const formatMoney = (value) =>
   })}`;
 
 const formatDate = (paidAt) => {
-  if (!paidAt) return "—";
+  if (!paidAt) return "N/A";
   try {
     const d = new Date(paidAt);
     return d.toLocaleDateString(undefined, {
@@ -93,15 +93,15 @@ const OrderDetails = () => {
                     <dl className="checkout-ship-grid">
                       <div className="checkout-ship-row">
                         <dt>Phone</dt>
-                        <dd>{ship?.number || "—"}</dd>
+                        <dd>{ship?.number || "N/A"}</dd>
                       </div>
                       <div className="checkout-ship-row">
                         <dt>Address</dt>
-                        <dd>{addressLine || "—"}</dd>
+                        <dd>{addressLine || "N/A"}</dd>
                       </div>
                       <div className="checkout-ship-row">
                         <dt>Postal code</dt>
-                        <dd>{ship?.pinCode || "—"}</dd>
+                        <dd>{ship?.pinCode || "N/A"}</dd>
                       </div>
                     </dl>
                   </section>
@@ -169,7 +169,7 @@ const OrderDetails = () => {
                               : "order-detail-status--unpaid"
                           }`}
                         >
-                          {order.paymentInfo?.status || "—"}
+                          {order.paymentInfo?.status || "N/A"}
                         </span>
                       </span>
                     </div>

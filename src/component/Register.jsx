@@ -69,7 +69,7 @@ const Register = () => {
       title="Create Account | ShopEasy"
       eyebrow="Join ShopEasy"
       heading="Create account"
-      subtitle="A few details to get you started — shopping takes less than a minute."
+      subtitle="A few details to get you started. Shopping takes less than a minute."
       footer={
         <p>
           Already have an account?{" "}
