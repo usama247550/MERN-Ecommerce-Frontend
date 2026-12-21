@@ -28,10 +28,17 @@ const ResetPassword = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const myData = new FormData();
-    myData.set("newPassword", newPassword);
-    myData.set("confirmPassword", confirmPassword);
-    dispatch(updatePassword({ token, myData }));
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    dispatch(
+      updatePassword({
+        token,
+        newPassword,
+        confirmPassword,
+      }),
+    );
   };
 
   useEffect(() => {
@@ -45,7 +52,7 @@ const ResetPassword = () => {
     if (success) {
       toast.success("Password updated successfully", { autoClose: 3000 });
       dispatch(removeSuccess());
-      navigate("/login");
+      navigate("/");
     }
   }, [dispatch, navigate, success]);
 

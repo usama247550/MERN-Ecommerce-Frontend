@@ -29,7 +29,9 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(login({ email, password }));
+    dispatch(
+      login({ email: email.trim().toLowerCase(), password }),
+    );
   };
 
   useEffect(() => {

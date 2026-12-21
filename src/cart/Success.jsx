@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "../component/Navbar";
 import Footer from "../component/Footer";
 import { useDispatch, useSelector } from "react-redux";
@@ -34,7 +34,8 @@ const Success = () => {
     }
   }, [reduxShipping]);
   const dispatch = useDispatch();
-  const { loading, success, error } = useSelector((state) => state.order);
+  const navigate = useNavigate();
+  const { loading, success, error, order } = useSelector((state) => state.order);
   const submittedRef = useRef(false);
   const [orderFailed, setOrderFailed] = useState(false);
 
@@ -123,16 +124,21 @@ const Success = () => {
   ]);
 
   useEffect(() => {
-    if (success) {
-      toast.success("Order placed successfully");
-      dispatch(removeSuccess());
-      dispatch(clearCart());
-      sessionStorage.removeItem("payment");
-      sessionStorage.removeItem("sessionId");
-      sessionStorage.removeItem("checkoutCart");
-      sessionStorage.removeItem("checkoutShipping");
-    }
-  }, [dispatch, success]);
+    if (!success) return;
+
+    toast.success("Order placed successfully");
+    dispatch(removeSuccess());
+    dispatch(clearCart());
+    sessionStorage.removeItem("payment");
+    sessionStorage.removeItem("sessionId");
+    sessionStorage.removeItem("checkoutCart");
+    sessionStorage.removeItem("checkoutShipping");
+
+    const orderId = order?._id;
+    navigate(orderId ? `/orderDetails/${orderId}` : "/user/order", {
+      replace: true,
+    });
+  }, [dispatch, success, order, navigate]);
 
   useEffect(() => {
     if (error) {

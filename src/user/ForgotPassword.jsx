@@ -19,23 +19,28 @@ const ForgotPassword = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const myData = new FormData();
-    myData.set("email", userEmail);
-    dispatch(forgotPassword(myData));
-    setUserEmail("");
+    dispatch(
+      forgotPassword({ email: userEmail.trim().toLowerCase() }),
+    );
   };
 
   useEffect(() => {
     if (error) {
-      toast.error(error, { autoClose: 3000 });
+      toast.error(
+        typeof error === "string" ? error : error?.message || "Request failed",
+        { autoClose: 5000 },
+      );
       dispatch(removeError());
     }
   }, [dispatch, error]);
 
   useEffect(() => {
     if (success) {
-      toast.success(message, { autoClose: 3000 });
+      toast.success(message || "Reset link sent. Check your email.", {
+        autoClose: 5000,
+      });
       dispatch(removeSuccess());
+      setUserEmail("");
     }
   }, [dispatch, success, message]);
 

@@ -130,42 +130,33 @@ export const resetPassword = createAsyncThunk(
 
 export const forgotPassword = createAsyncThunk(
   "user/forgotPassword",
-  async (myData, { rejectWithValue }) => {
+  async ({ email }, { rejectWithValue }) => {
     try {
-      const config = {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      };
-      const { data } = await axiosInstance.post(
-        "/api/v1/password/forgot",
-        myData,
-        config,
-      );
+      const { data } = await axiosInstance.post("/api/v1/password/forgot", {
+        email,
+      });
       return data;
     } catch (error) {
-      return rejectWithValue(error.response?.data || "Forgot Password failed");
+      return rejectWithValue(
+        error.response?.data || "Forgot Password failed",
+      );
     }
   },
 );
 
 export const updatePassword = createAsyncThunk(
   "user/updatePassword",
-  async ({ token, myData }, { rejectWithValue }) => {
+  async ({ token, newPassword, confirmPassword }, { rejectWithValue }) => {
     try {
-      const config = {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      };
-      const { data } = await axiosInstance.post(
-        `/api/v1/reset/${token}`,
-        myData,
-        config,
-      );
+      const { data } = await axiosInstance.post(`/api/v1/reset/${token}`, {
+        newPassword,
+        confirmPassword,
+      });
       return data;
     } catch (error) {
-      return rejectWithValue(error.response?.data || "Reset Password failed");
+      return rejectWithValue(
+        error.response?.data || "Reset Password failed",
+      );
     }
   },
 );
@@ -330,7 +321,10 @@ const userSlice = createSlice({
       })
       .addCase(forgotPassword.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Forgot Password failed";
+        state.error = apiMessage(
+          action.payload,
+          "Forgot Password failed",
+        );
       });
 
     builder
@@ -342,12 +336,16 @@ const userSlice = createSlice({
         state.loading = false;
         state.error = null;
         state.success = action.payload.success;
-        state.user = null;
-        state.isAuthenticated = false;
+        state.user = action.payload?.user || null;
+        state.isAuthenticated = Boolean(action.payload?.user);
+        persistSession(state.user, action.payload?.token);
       })
       .addCase(updatePassword.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Reset Password failed";
+        state.error = apiMessage(
+          action.payload,
+          "Reset Password failed",
+        );
       });
   },
 });
